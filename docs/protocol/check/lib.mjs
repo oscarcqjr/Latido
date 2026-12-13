@@ -96,3 +96,61 @@ export function bech32Verify(addr, hrp = 'g') {
   const data = [...addr.slice(pos + 1)].map((c) => CHARSET.indexOf(c));
   return data.length >= 6 && !data.includes(-1) && polymod([...hrpExpand(hrp), ...data]) === 1;
 }
+
+// --- sessionHash, option C1 (approved) --------------------------------------
+// Digest of the session DATA only: start, end and every (t, bpm).
+// Deliberately excludes user, challengeId and source.* (declared metadata).
+import { createHash } from 'node:crypto';
+
+export const SESSION_HASH_DOMAIN = 'latido:session:v1\n';
+
+export function sessionHashPreimage(session) {
+  const unix = (s) => {
+    const u = parseStrictUtc(s);
+    if (u === null) throw new Error('invalid timestamp: ' + JSON.stringify(s));
+    return u;
+  };
+  let out = SESSION_HASH_DOMAIN + unix(session.start) + '\n' + unix(session.end) + '\n';
+  for (const s of session.samples) out += unix(s.t) + ',' + s.bpm + '\n';
+  return out;
+}
+
+export const computeSessionHash = (session) =>
+  createHash('sha256').update(sessionHashPreimage(session), 'utf8').digest('hex');
+
+// --- timestamp normalization (web, block 5B) ---------------------------------
+// Fractions are TRUNCATED (floor), never rounded. If two raw samples collapse
+// onto the same second the whole session is REJECTED: samples are never merged
+// or dropped silently, because that would change the data the oracle scores.
+export function truncateToSecond(raw) {
+  const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d{1,9})?Z$/.exec(raw);
+  if (!m) return null;
+  const whole = m[1] + 'Z';
+  return parseStrictUtc(whole) === null ? null : whole;
+}
+
+// Returns { ok: true, times } or { ok: false, reason, index }.
+export function normalizeTimes(rawTimes) {
+  const times = [];
+  let prev = null;
+  for (let i = 0; i < rawTimes.length; i++) {
+    const t = truncateToSecond(rawTimes[i]);
+    if (t === null) return { ok: false, reason: 'unparseable_timestamp', index: i };
+    const u = parseStrictUtc(t);
+    if (prev !== null && u === prev) return { ok: false, reason: 'duplicate_after_truncation', index: i };
+    if (prev !== null && u < prev) return { ok: false, reason: 'not_increasing', index: i };
+    times.push(t);
+    prev = u;
+  }
+  return { ok: true, times };
+}
+
+// --- D4 coherence (oracle, reported with the existing code `bad_timestamps`) --
+export function timestampProblems(session) {
+  const us = session.samples.map((s) => parseStrictUtc(s.t));
+  if (us.includes(null) || parseStrictUtc(session.start) === null || parseStrictUtc(session.end) === null) return ['bad_timestamps'];
+  for (let i = 1; i < us.length; i++) if (us[i] <= us[i - 1]) return ['bad_timestamps'];
+  if (session.start !== session.samples[0].t) return ['bad_timestamps'];
+  if (session.end !== session.samples[session.samples.length - 1].t) return ['bad_timestamps'];
+  return [];
+}

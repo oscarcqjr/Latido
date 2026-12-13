@@ -1,0 +1,596 @@
+{
+  "vectorVersion": 1,
+  "warning": "Synthetic test data only. No real heart-rate recordings.",
+  "sessionHashSpec": "sha256( \"latido:session:v1\\n\" + startUnix + \"\\n\" + endUnix + \"\\n\" + for each sample: tUnix + \",\" + bpm + \"\\n\" ), lowercase hex. Excludes user, challengeId and source.*",
+  "sessionHash": [
+    {
+      "name": "minimal_two_samples",
+      "session": {
+        "version": 1,
+        "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+        "challengeId": "cardio-30",
+        "source": {
+          "device": "Synthetic Test Watch",
+          "app": "synthetic-test",
+          "manualEntry": false
+        },
+        "start": "2026-12-13T07:02:10Z",
+        "end": "2026-12-13T07:02:15Z",
+        "samples": [
+          {
+            "t": "2026-12-13T07:02:10Z",
+            "bpm": 82
+          },
+          {
+            "t": "2026-12-13T07:02:15Z",
+            "bpm": 84
+          }
+        ]
+      },
+      "preimage": "latido:session:v1\n1797145330\n1797145335\n1797145330,82\n1797145335,84\n",
+      "sessionHash": "f9e17e7221e961099e7410e7fa37bcdb41b333ae0855d367e873ac7c9cdc1dbe"
+    },
+    {
+      "name": "synthetic_twelve_samples",
+      "session": {
+        "version": 1,
+        "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+        "challengeId": "cardio-30",
+        "source": {
+          "device": "Synthetic Test Watch",
+          "app": "synthetic-test",
+          "manualEntry": false
+        },
+        "start": "2026-12-13T07:02:10Z",
+        "end": "2026-12-13T07:03:05Z",
+        "samples": [
+          {
+            "t": "2026-12-13T07:02:10Z",
+            "bpm": 82
+          },
+          {
+            "t": "2026-12-13T07:02:15Z",
+            "bpm": 84
+          },
+          {
+            "t": "2026-12-13T07:02:20Z",
+            "bpm": 90
+          },
+          {
+            "t": "2026-12-13T07:02:25Z",
+            "bpm": 97
+          },
+          {
+            "t": "2026-12-13T07:02:30Z",
+            "bpm": 105
+          },
+          {
+            "t": "2026-12-13T07:02:35Z",
+            "bpm": 112
+          },
+          {
+            "t": "2026-12-13T07:02:40Z",
+            "bpm": 118
+          },
+          {
+            "t": "2026-12-13T07:02:45Z",
+            "bpm": 121
+          },
+          {
+            "t": "2026-12-13T07:02:50Z",
+            "bpm": 119
+          },
+          {
+            "t": "2026-12-13T07:02:55Z",
+            "bpm": 124
+          },
+          {
+            "t": "2026-12-13T07:03:00Z",
+            "bpm": 128
+          },
+          {
+            "t": "2026-12-13T07:03:05Z",
+            "bpm": 126
+          }
+        ]
+      },
+      "preimage": "latido:session:v1\n1797145330\n1797145385\n1797145330,82\n1797145335,84\n1797145340,90\n1797145345,97\n1797145350,105\n1797145355,112\n1797145360,118\n1797145365,121\n1797145370,119\n1797145375,124\n1797145380,128\n1797145385,126\n",
+      "sessionHash": "b865176b76df31765ede159aaeadea2143bdf0305c115a8215871adc1ac587ef"
+    }
+  ],
+  "coherence": {
+    "valid": [
+      {
+        "name": "base",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-12-13T07:02:10Z",
+          "end": "2026-12-13T07:03:05Z",
+          "samples": [
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:15Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "start_differs_from_first_sample",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-12-13T07:02:05Z",
+          "end": "2026-12-13T07:03:05Z",
+          "samples": [
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:15Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        },
+        "expected": [
+          "bad_timestamps"
+        ]
+      },
+      {
+        "name": "end_differs_from_last_sample",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-12-13T07:02:10Z",
+          "end": "2026-12-13T07:03:10Z",
+          "samples": [
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:15Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        },
+        "expected": [
+          "bad_timestamps"
+        ]
+      },
+      {
+        "name": "duplicate_timestamp",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-12-13T07:02:10Z",
+          "end": "2026-12-13T07:03:05Z",
+          "samples": [
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        },
+        "expected": [
+          "bad_timestamps"
+        ]
+      },
+      {
+        "name": "timestamps_going_backwards",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-12-13T07:02:10Z",
+          "end": "2026-12-13T07:03:05Z",
+          "samples": [
+            {
+              "t": "2026-12-13T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:15Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        },
+        "expected": [
+          "bad_timestamps"
+        ]
+      },
+      {
+        "name": "impossible_calendar_date",
+        "session": {
+          "version": 1,
+          "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+          "challengeId": "cardio-30",
+          "source": {
+            "device": "Synthetic Test Watch",
+            "app": "synthetic-test",
+            "manualEntry": false
+          },
+          "start": "2026-02-30T07:02:10Z",
+          "end": "2026-12-13T07:03:05Z",
+          "samples": [
+            {
+              "t": "2026-02-30T07:02:10Z",
+              "bpm": 82
+            },
+            {
+              "t": "2026-12-13T07:02:15Z",
+              "bpm": 84
+            },
+            {
+              "t": "2026-12-13T07:02:20Z",
+              "bpm": 90
+            },
+            {
+              "t": "2026-12-13T07:02:25Z",
+              "bpm": 97
+            },
+            {
+              "t": "2026-12-13T07:02:30Z",
+              "bpm": 105
+            },
+            {
+              "t": "2026-12-13T07:02:35Z",
+              "bpm": 112
+            },
+            {
+              "t": "2026-12-13T07:02:40Z",
+              "bpm": 118
+            },
+            {
+              "t": "2026-12-13T07:02:45Z",
+              "bpm": 121
+            },
+            {
+              "t": "2026-12-13T07:02:50Z",
+              "bpm": 119
+            },
+            {
+              "t": "2026-12-13T07:02:55Z",
+              "bpm": 124
+            },
+            {
+              "t": "2026-12-13T07:03:00Z",
+              "bpm": 128
+            },
+            {
+              "t": "2026-12-13T07:03:05Z",
+              "bpm": 126
+            }
+          ]
+        },
+        "expected": [
+          "bad_timestamps"
+        ]
+      }
+    ]
+  },
+  "normalization": {
+    "truncate": [
+      {
+        "raw": "2026-12-13T07:02:10Z",
+        "expected": "2026-12-13T07:02:10Z"
+      },
+      {
+        "raw": "2026-12-13T07:02:10.000Z",
+        "expected": "2026-12-13T07:02:10Z"
+      },
+      {
+        "raw": "2026-12-13T07:02:10.999Z",
+        "expected": "2026-12-13T07:02:10Z"
+      },
+      {
+        "raw": "2026-12-13T07:02:10.123456789Z",
+        "expected": "2026-12-13T07:02:10Z"
+      },
+      {
+        "raw": "2026-12-13T07:02:10.5+00:00",
+        "expected": null
+      },
+      {
+        "raw": "2026-12-13T07:02:10.Z",
+        "expected": null
+      },
+      {
+        "raw": "2026-02-30T07:02:10.500Z",
+        "expected": null
+      }
+    ],
+    "sequences": [
+      {
+        "name": "user_example_duplicate_after_truncation",
+        "raw": [
+          "2026-12-13T12:30:15.200Z",
+          "2026-12-13T12:30:15.800Z"
+        ],
+        "expected": {
+          "ok": false,
+          "reason": "duplicate_after_truncation",
+          "index": 1
+        }
+      },
+      {
+        "name": "fractions_but_distinct_seconds",
+        "raw": [
+          "2026-12-13T12:30:15.800Z",
+          "2026-12-13T12:30:16.100Z"
+        ],
+        "expected": {
+          "ok": true,
+          "times": [
+            "2026-12-13T12:30:15Z",
+            "2026-12-13T12:30:16Z"
+          ]
+        }
+      },
+      {
+        "name": "going_backwards",
+        "raw": [
+          "2026-12-13T12:30:16.000Z",
+          "2026-12-13T12:30:15.000Z"
+        ],
+        "expected": {
+          "ok": false,
+          "reason": "not_increasing",
+          "index": 1
+        }
+      },
+      {
+        "name": "unparseable_entry",
+        "raw": [
+          "2026-12-13T12:30:15Z",
+          "not-a-date"
+        ],
+        "expected": {
+          "ok": false,
+          "reason": "unparseable_timestamp",
+          "index": 1
+        }
+      }
+    ]
+  }
+}

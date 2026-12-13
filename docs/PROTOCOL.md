@@ -1,6 +1,9 @@
 # LATIDO protocol, version 1 (DRAFT, not frozen)
 
-Status: **draft pending developer approval** of the decisions in section 7.
+Status: **decisions D1-D5 approved by the developer; the protocol becomes FROZEN
+once the developer confirms the checks in `docs/protocol/check` pass on their machine.**
+One item remains provisional: the `user` address pattern must first be confirmed
+against real addresses from the project's Gno version (section 8, item 1).
 Nothing in this file may be changed by the web, oracle or realm in isolation.
 Machine-checkable companions live in `docs/protocol/`.
 
@@ -8,6 +11,7 @@ Machine-checkable companions live in `docs/protocol/`.
 |---|---|
 | `docs/protocol/normalized-session.v1.schema.json` | Structural contract of the normalized session (JSON Schema 2020-12) |
 | `docs/protocol/attestation-v1.vector.json` | Frozen test vector for the signed message (data, not code) |
+| `docs/protocol/session-v1.vector.json` | `sessionHash` vectors, timestamp normalization and coherence cases (synthetic data) |
 | `docs/protocol/check/` | Zero-dependency reference checks (Node and Go) that verify the vector |
 | `docs/SESSION_HASH_DECISION.md` | Analysis of `sessionHash`; **requires approval** |
 
@@ -58,10 +62,19 @@ Unknown properties are rejected (`additionalProperties: false`) at every level.
    valid/invalid data is in the vector file (`timestamps`).
 3. **Unix conversion** is plain UTC seconds since 1970-01-01 (no leap seconds).
 4. **Ordering** (`bad_timestamps`): `samples[i].t` strictly increasing.
-5. **Coherence** *(proposed, decision D4)*: `start == samples[0].t` and
+5. **Coherence** *(approved, D4)*: `start == samples[0].t` and
    `end == samples[last].t`. Duration is derived from the samples, never from
-   a declared value that could disagree with them.
-6. **Freshness** (`stale`): `start` within the last 72 hours of the oracle clock.
+   a declared value that could disagree with them. A violation is reported with
+   the existing code `bad_timestamps`; no new rejection code is introduced.
+6. **Fractional seconds** *(approved, D5)*: the web **truncates** (floors, never
+   rounds) fractions of a second. If two raw samples land on the same second
+   after truncation (e.g. `12:30:15.200` and `12:30:15.800`), the web **rejects
+   the whole session with a clear error**. It never merges or drops samples
+   silently, because that would change the data the oracle scores. The oracle
+   enforces the same invariant independently through rule 4. Offsets other than
+   `Z` are not handled by this protocol; whether real TCX files carry them is to
+   be checked in block 5B against real files (none have been inspected yet).
+7. **Freshness** (`stale`): `start` within the last 72 hours of the oracle clock.
 
 ## 4. Signed message
 
@@ -78,7 +91,7 @@ Eight fields joined by `|` (0x7C). The first is the literal `latido:v1`.
 | `chainId` | `^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$` | Oracle at startup (`CHAIN_ID`); realm uses its own runtime value |
 | `realmPath` | `^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})+$` | Oracle at startup (`REALM_PATH`); realm uses its own runtime value |
 | `challengeId` | `^[a-z0-9][a-z0-9-]{0,31}$` | Realm in `CreateChallenge`; oracle on input |
-| `user` | `^g1[02-9ac-hj-np-z]{38}$` | Oracle on input; realm takes it from the caller |
+| `user` | `^g1[02-9ac-hj-np-z]{38}$` (**provisional**, see section 8) | Oracle on input; realm takes it from the caller |
 | `sessionHash` | `^[0-9a-f]{64}$` (derivation pending, D1) | Oracle computes; realm checks the syntax |
 | `score` | `^(0\|[1-9][0-9]*)$` (realm enforces 70..100) | Realm |
 | `expires` | `^[1-9][0-9]{0,18}$` (int64 seconds) | Realm |
@@ -102,8 +115,11 @@ Go's `ed25519.Verify` *panics* on a public key that is not 32 bytes, so the
 length guards are mandatory. Whether Gno's `crypto/ed25519` behaves the same is
 **not verified yet** (block 2).
 
-**Validity.** The realm requires `expires > block time (Unix seconds)`.
-The oracle sets `expires = now + TTL` (TTL: decision D2).
+**Validity** *(approved, D2)*. The realm requires `expires > block time (Unix seconds)`.
+The oracle sets `expires = attestationTime + 900`, where `attestationTime` is the
+oracle clock **at the moment it signs**. The window starts when the attestation is
+issued, not when the workout began (the 72 h freshness rule in section 3 is a
+separate check on `start`).
 
 **What the binding gives.** `chainId` + `realmPath` prevent replay on another
 network or realm; `user` makes the attestation unusable by another address;
@@ -113,11 +129,32 @@ Replay of the same attestation by the same user is stopped by the realm's
 
 ## 5. `sessionHash`
 
-**Pending (D1).** The formula in the original proposal is analysed in
-`docs/SESSION_HASH_DECISION.md`, which finds it unsuitable. Until approval the
-protocol treats `sessionHash` as an **opaque 64-char lowercase hex string**; the
-frozen vector uses an arbitrary value that is *not* derived by any formula.
-The realm never needs to know how it is derived.
+**Approved (D1): option C1.** The formula in the original proposal was analysed in
+`docs/SESSION_HASH_DECISION.md` and replaced.
+
+```text
+preimage    = "latido:session:v1\n"
+            + <startUnix> + "\n" + <endUnix> + "\n"
+            + for each sample, in file order:  <tUnix> + "," + <bpm> + "\n"
+sessionHash = lowercase-hex( SHA-256( UTF-8(preimage) ) )
+```
+
+`startUnix`, `endUnix` and `tUnix` are base-10 seconds parsed from the strict UTC timestamps; `bpm` is a base-10
+integer; no leading zeros. `user`, `challengeId` and `source.*` are **excluded**.
+Vectors: `session-v1.vector.json`, verified by two independent implementations
+(Node and Go). The realm treats the value as opaque and checks only its syntax.
+The attestation vector's `sessionHash` is still an arbitrary opaque value; the two
+vectors are independent on purpose.
+
+**Limits of C1 (must be repeated in the README).**
+- An exact session can be claimed **once, globally**: not twice by the same user,
+  by two accounts, or for two challenges.
+- It does **not** stop someone from manipulating the data. Changing one BPM, or
+  shifting every timestamp, produces a *different session* with a different hash
+  (`session.test.mjs` demonstrates this). Hashing is not fraud detection.
+- It proves nothing about whether a workout really happened. The limits on abuse
+  come from the other rules: one reward per challenge per UTC day, the score
+  threshold, the heuristic filters, and trust in the oracle operator.
 
 ## 6. Test vector and how each block must use it
 
@@ -131,24 +168,34 @@ the provenance and refuses to overwrite the file without `--force`.
 | Block | Obligation |
 |---|---|
 | 2 `pulseattest` | Copy the constants into a Gno test (Gno tests cannot read this file). `Message` must reproduce `message`; `Verify` must accept `shouldVerify` and reject everything else without panicking. |
-| 4C oracle | Load the JSON directly. Its message builder must equal `message`. |
-| 5 web | Displays/relays values; does not build or sign the message. |
+| 4A/4B oracle | Reject non-strict timestamps and apply the D4 coherence rule; reproduce `coherence` cases from `session-v1.vector.json`. |
+| 4C oracle | Load both JSON vectors directly. Its message builder must equal `message`; `computeSessionHash` must reproduce every `sessionHash`. |
+| 5B web | Normalize timestamps exactly as the `normalization` cases (truncate, reject duplicates). Does not compute `sessionHash` and does not build or sign the message. |
+| 5 web (other) | Displays/relays values only. |
 | 6 integration | Confirm the Gno test constants still equal this JSON. |
 
-Run the reference checks: `cd docs/protocol/check && npm ci && npm test`, and
-`cd docs/protocol/check/go && go test ./...`.
+Run the reference checks from the repository root:
+`cd docs/protocol/check && npm ci && npm test`, then `cd go && go test ./...`.
 
-## 7. Decisions awaiting approval
+## 7. Decisions (all approved by the developer)
 
-| ID | Decision | Proposal |
+| ID | Decision | Outcome |
 |---|---|---|
-| D1 | `sessionHash` derivation | Option C1 of `SESSION_HASH_DECISION.md` (content digest of start, end and samples; excludes user, challenge and declared metadata) |
-| D2 | Attestation lifetime (not defined by the original proposal) | `expires = now + 900` seconds |
-| D3 | Field syntax tighter than the original proposal (full bech32 `user`, charset for ids, `samples` minimum 2) | As in sections 2 and 4 |
-| D4 | `start`/`end` must equal first/last sample time; web truncates fractional seconds | As in section 3 |
+| D1 | `sessionHash` derivation | **Approved**: option C1 (section 5) |
+| D2 | Attestation lifetime | **Approved**: 900 s, counted from the moment the oracle signs |
+| D3 | Strict field syntax (full bech32 `user`, id charsets, `samples` minimum 2, unknown fields rejected) | **Approved**; the `user` pattern stays provisional until section 8 item 1 |
+| D4 | `start`/`end` equal first/last sample time | **Approved** |
+| D5 | Duplicate timestamps after truncation | **Approved**: reject the whole session, never merge or drop |
 
 ## 8. Not verified yet
 
+1. **`user` pattern against real addresses.** The regex follows the bech32 format and
+   is verified only against one address recalled from public Gno documentation and
+   synthetic ones. Before any component implements it, run
+   `gnokey list | node docs/protocol/check/check-addresses.mjs` with addresses
+   produced by this project's Gno version. If any is rejected, the pattern changes
+   (and the vector with it) **before** freezing.
+2. Real TCX files: sampling rate, fractional seconds and time offsets are untested.
 - Gno's own `crypto/ed25519` against this vector (block 2). So far it is verified
   with Node/OpenSSL and Go's standard library only.
 - The runtime API the realm uses to read chain ID, realm path and caller (block 3).

@@ -1,7 +1,9 @@
 # `sessionHash`: analysis and decision request (D1)
 
-Status: **PENDING APPROVAL. Nothing here is implemented.** The current formula
-from the original proposal stays on paper until the developer decides.
+Status: **DECIDED: option C1 approved by the developer** (together with D2-D5 in
+`PROTOCOL.md`). The text below is kept as the record of the analysis. The binding
+definition is in `PROTOCOL.md` section 5. The oracle implementation comes in block 4C;
+reference implementations and shared vectors already exist in `docs/protocol/`.
 
 ## 1. What the field is used for
 
@@ -79,7 +81,12 @@ Consequences if approved:
 - I will add a shared vector `session -> sessionHash` to `docs/protocol/` with property tests: reordering samples changes the hash; changing one BPM or one timestamp changes it; changing `user`, `challengeId` or `device` does **not** (C1); the output is 64 lowercase hex.
 - `PROTOCOL.md` section 5 is updated and the protocol is then frozen.
 
-## 6. What I need from you
+## 6. Decision record
 
-Approve **C1** as written (or choose C2, or another option), and confirm D2–D4
-in `PROTOCOL.md` section 7. Until then no component may implement a hash formula.
+C1 approved as written. Recorded consequences:
+
+- One exact session can be claimed once, globally.
+- A manipulated copy is a different session; hashing cannot detect it.
+- The hash is computed over normalized, truncated, whole-second timestamps.
+- If a future requirement needs one workout to count for several challenges, that
+  is a protocol change (option C2), not a configuration change.
