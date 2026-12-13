@@ -1,0 +1,4 @@
+# PLACEHOLDER module path: align the namespace with realm/latido/gnomod.toml
+# (and with the namespace you will deploy under) before deploying anything.
+module = "gno.land/p/example/pulseattest"
+gno = "0.9"

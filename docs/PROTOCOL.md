@@ -114,8 +114,11 @@ Public key = 32 bytes = **64 hex characters** (this is what `GET /v1/pubkey` ret
 **Verifier contract (PA-02).** `Verify` returns `false`, never panics, for: wrong
 key length, wrong signature length, non-hex characters, empty inputs.
 Go's `ed25519.Verify` *panics* on a public key that is not 32 bytes, so the
-length guards are mandatory. Whether Gno's `crypto/ed25519` behaves the same is
-**not verified yet** (block 2).
+length guards are mandatory in Go. Gno's native `crypto/ed25519.Verify` (v1.8.1,
+read in its source and exercised by the `package/pulseattest` tests) behaves
+differently: it returns `false` for a key that is not 32 bytes or a signature that
+is not 64 bytes, and it also rejects small-order public keys. `pulseattest.Verify`
+still checks lengths itself and never relies on a panic.
 
 **Validity** *(approved, D2)*. The realm requires `expires > block time (Unix seconds)`.
 The oracle sets `expires = attestationTime + 900`, where `attestationTime` is the
@@ -169,7 +172,7 @@ the provenance and refuses to overwrite the file without `--force`.
 
 | Block | Obligation |
 |---|---|
-| 2 `pulseattest` | Copy the constants into a Gno test (Gno tests cannot read this file). `Message` must reproduce `message`; `Verify` must accept `shouldVerify` and reject everything else without panicking. |
+| 2 `pulseattest` | Gno tests cannot read this file, so `package/pulseattest/vectors_test.gno` is **generated** from it (`node generate-gno-vector.mjs`) and `gno-vector.test.mjs` fails if the two drift. `Message` must reproduce `message`; `Verify` must accept `shouldVerify` and reject everything else without panicking. |
 | 4A/4B oracle | Reject non-strict timestamps and apply the D4 coherence rule; reproduce `coherence` cases from `session-v1.vector.json`. |
 | 4C oracle | Load both JSON vectors directly. Its message builder must equal `message`; `computeSessionHash` must reproduce every `sessionHash`. |
 | 5B web | Normalize timestamps exactly as the `normalization` cases (truncate, reject duplicates). Does not compute `sessionHash` and does not build or sign the message. |
@@ -206,8 +209,9 @@ Run the reference checks from the repository root:
 
 - Real TCX files: sampling rate, fractional seconds and time offsets are untested
   (block 5B).
-- Gno's own `crypto/ed25519` against this vector (block 2). So far it is verified
-  with Node/OpenSSL and Go's standard library only.
+- Gno's own `crypto/ed25519` against this vector: confirmed with the developer's
+  installed Gno v1.8.1. `cd package/pulseattest && gno test .` passes.
+  **Not yet tested on-chain.**
 - The runtime API the realm uses to read chain ID, realm path and caller (block 3).
 - The exact argument list of `SubmitProof` (implied: `challengeId`, `sessionHash`,
   `score`, `expires`, signature; user is the caller). Fixed in block 3B.
