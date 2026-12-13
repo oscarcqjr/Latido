@@ -1,0 +1,249 @@
+{
+  "vectorVersion": 1,
+  "protocol": "latido:v1",
+  "warning": "Synthetic test data. The key pair was random and its private key was discarded when this file was generated: no signing key for this vector exists. Do not use any value here outside tests.",
+  "messageLayout": "latido:v1|<chainId>|<realmPath>|<challengeId>|<user>|<sessionHash>|<score>|<expires>",
+  "oraclePublicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+  "fieldPatterns": {
+    "chainId": "^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$",
+    "realmPath": "^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})+$",
+    "challengeId": "^[a-z0-9][a-z0-9-]{0,31}$",
+    "user": "^g1[02-9ac-hj-np-z]{38}$",
+    "sessionHash": "^[0-9a-f]{64}$",
+    "score": "^(0|[1-9][0-9]*)$",
+    "expires": "^[1-9][0-9]{0,18}$"
+  },
+  "shouldVerify": [
+    {
+      "name": "typical",
+      "fields": {
+        "chainId": "onyx-1",
+        "realmPath": "gno.land/r/example/latido",
+        "challengeId": "cardio-30",
+        "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+        "sessionHash": "a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a",
+        "score": 85,
+        "expires": 1797152400
+      },
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "messageHex": "6c617469646f3a76317c6f6e79782d317c676e6f2e6c616e642f722f6578616d706c652f6c617469646f7c63617264696f2d33307c6731356375756e32706b65356b6674323461336d3574706a6d346c3077736532356d6b307a7337647c613739653537616566616237326161303932393364353235656666396164663338613262636464326630663863326165306232393265613066323765323131617c38357c31373937313532343030",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "min_score_70",
+      "fields": {
+        "chainId": "onyx-1",
+        "realmPath": "gno.land/r/example/latido",
+        "challengeId": "zone2-45",
+        "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+        "sessionHash": "ccb170db3c82c1c20eddbd7c4d7e63c5bc53e0034ca47a81b5e90e66d1a65cdf",
+        "score": 70,
+        "expires": 1797152400
+      },
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|zone2-45|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|ccb170db3c82c1c20eddbd7c4d7e63c5bc53e0034ca47a81b5e90e66d1a65cdf|70|1797152400",
+      "messageHex": "6c617469646f3a76317c6f6e79782d317c676e6f2e6c616e642f722f6578616d706c652f6c617469646f7c7a6f6e65322d34357c6731356375756e32706b65356b6674323461336d3574706a6d346c3077736532356d6b307a7337647c636362313730646233633832633163323065646462643763346437653633633562633533653030333463613437613831623565393065363664316136356364667c37307c31373937313532343030",
+      "signatureHex": "3e144ca795fbf4cc863caf76940fa4da4fa168d66ac1330a13dcb3062c7700b9ea57d246ccec813a0285d09a18228be51fd39de07c8eafa2d29763b9a116ea00"
+    },
+    {
+      "name": "max_score_100_long_path",
+      "fields": {
+        "chainId": "gnoland-1",
+        "realmPath": "gno.land/r/some-long.namespace/latido",
+        "challengeId": "cardio-30",
+        "user": "g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d",
+        "sessionHash": "8709ff0fda3f10d18099c9bd832b4d16f3194967c3e8698ada05ada39cce95bd",
+        "score": 100,
+        "expires": 1797152400
+      },
+      "message": "latido:v1|gnoland-1|gno.land/r/some-long.namespace/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|8709ff0fda3f10d18099c9bd832b4d16f3194967c3e8698ada05ada39cce95bd|100|1797152400",
+      "messageHex": "6c617469646f3a76317c676e6f6c616e642d317c676e6f2e6c616e642f722f736f6d652d6c6f6e672e6e616d6573706163652f6c617469646f7c63617264696f2d33307c6731356375756e32706b65356b6674323461336d3574706a6d346c3077736532356d6b307a7337647c383730396666306664613366313064313830393963396264383332623464313666333139343936376333653836393861646130356164613339636365393562647c3130307c31373937313532343030",
+      "signatureHex": "f8609827474fd2412dc5152b288404b11ded83ef77f64aafa09ed38d832476efdee8d8e6063aeafda457219127eb7bcfc93ebba782de1abc985d7c868156a606"
+    }
+  ],
+  "messageMutationsShouldNotVerify": {
+    "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301",
+    "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+    "cases": [
+      {
+        "name": "swap_challenge_and_user",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|cardio-30|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "swap_score_and_expires",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|1797152400|85"
+      },
+      {
+        "name": "swap_chain_and_realm",
+        "message": "latido:v1|gno.land/r/example/latido|onyx-1|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "space_after_separator",
+        "message": "latido:v1| onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "trailing_space",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400 "
+      },
+      {
+        "name": "trailing_newline",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400\n"
+      },
+      {
+        "name": "trailing_crlf",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400\r\n"
+      },
+      {
+        "name": "leading_bom",
+        "message": "\ufefflatido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "uppercase_session_hash",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|A79E57AEFAB72AA09293D525EFF9ADF38A2BCDD2F0F8C2AE0B292EA0F27E211A|85|1797152400"
+      },
+      {
+        "name": "score_decimal",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85.0|1797152400"
+      },
+      {
+        "name": "score_leading_zero",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|085|1797152400"
+      },
+      {
+        "name": "score_plus_sign",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|+85|1797152400"
+      },
+      {
+        "name": "fullwidth_separator",
+        "message": "latido:v1\uff5conyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "cyrillic_o_in_challenge",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardi\u043e-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "percent_encoded_separators",
+        "message": "latido:v1%7Conyx-1%7Cgno.land/r/example/latido%7Ccardio-30%7Cg15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d%7Ca79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a%7C85%7C1797152400"
+      },
+      {
+        "name": "tag_uppercase",
+        "message": "LATIDO:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "tag_version_2",
+        "message": "latido:v2|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400"
+      },
+      {
+        "name": "missing_last_field",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85"
+      },
+      {
+        "name": "extra_field",
+        "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400|x"
+      },
+      {
+        "name": "empty",
+        "message": ""
+      }
+    ]
+  },
+  "shouldNotVerify": [
+    {
+      "name": "empty_signature",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": ""
+    },
+    {
+      "name": "signature_127_hex_chars",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e30"
+    },
+    {
+      "name": "signature_129_hex_chars",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e3010"
+    },
+    {
+      "name": "signature_non_hex_char",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e30g"
+    },
+    {
+      "name": "signature_first_nibble_flipped",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "0d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "signature_of_another_message",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "3e144ca795fbf4cc863caf76940fa4da4fa168d66ac1330a13dcb3062c7700b9ea57d246ccec813a0285d09a18228be51fd39de07c8eafa2d29763b9a116ea00"
+    },
+    {
+      "name": "wrong_public_key",
+      "publicKeyHex": "3562b21efac5ee0cbb4858b1a80f3fbc0af66e7979f63bbca9cda0a7590bef74",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "public_key_31_bytes",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c7706",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "public_key_33_bytes",
+      "publicKeyHex": "ccb5ddc4ea501db6d1364172dfe5c456156b51ad56277d3d599737710c77064e00",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "public_key_all_zero",
+      "publicKeyHex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    },
+    {
+      "name": "public_key_empty",
+      "publicKeyHex": "",
+      "message": "latido:v1|onyx-1|gno.land/r/example/latido|cardio-30|g15cuun2pke5kft24a3m5tpjm4l0wse25mk0zs7d|a79e57aefab72aa09293d525eff9adf38a2bcdd2f0f8c2ae0b292ea0f27e211a|85|1797152400",
+      "signatureHex": "5d4b7612e37e0f569315fc17b0ba76133a49c74ff8c5602bb075fb1d713faeabafad3ceef211d601339e0912cbd34e0974742cb34cac89651f4ff0dc80a9e301"
+    }
+  ],
+  "otherValidUser": "g1m5pst2gt0cgtr0up48ujvkxzhzknsn73l2gthu",
+  "timestamps": {
+    "valid": [
+      {
+        "value": "1970-01-01T00:00:00Z",
+        "unix": 0
+      },
+      {
+        "value": "2026-12-13T07:02:10Z",
+        "unix": 1797145330
+      },
+      {
+        "value": "2028-02-29T23:59:59Z",
+        "unix": 1835481599
+      }
+    ],
+    "invalid": [
+      "2026-12-13T07:02:10+00:00",
+      "2026-12-13T07:02:10.000Z",
+      "2026-12-13 07:02:10Z",
+      "2026-12-13T07:02:10z",
+      "2026-12-13T07:02:10",
+      "2026-02-30T00:00:00Z",
+      "2027-02-29T00:00:00Z",
+      "2026-13-01T00:00:00Z",
+      "2026-12-13T24:00:00Z",
+      "2026-12-13T23:59:60Z",
+      "2026-12-13T7:02:10Z",
+      "",
+      "2026-12-13"
+    ]
+  }
+}

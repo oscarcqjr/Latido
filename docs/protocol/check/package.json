@@ -1,0 +1,16 @@
+{
+  "name": "latido-protocol-check",
+  "private": true,
+  "type": "module",
+  "description": "Frozen-vector and schema checks for the LATIDO v1 protocol (reference only, not production code).",
+  "scripts": {
+    "test": "node --test",
+    "generate": "node generate-vector.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  }
+}
