@@ -1,10 +1,12 @@
 # LATIDO protocol, version 1 (DRAFT, not frozen)
 
-Status: **decisions D1-D5 approved by the developer; the protocol becomes FROZEN
-once the developer confirms the checks in `docs/protocol/check` pass on their machine.**
-One item remains provisional: the `user` address pattern must first be confirmed
-against real addresses from the project's Gno version (section 8, item 1).
-Nothing in this file may be changed by the web, oracle or realm in isolation.
+Status: **FROZEN on 2026-12-13.** Decisions D1-D5 were approved by the developer, and
+the developer confirmed on their own machine that the checks in `docs/protocol/check`
+pass (Node v26.14.0: 133/133; Go 1.27.5: pass) and that the `user` pattern accepts a
+real address produced by Gno v1.8.1 (section 8).
+Nothing in this file may be changed by the web, oracle or realm in isolation. Any change
+requires explicit developer approval and a new vector; a change to the signed message
+or the `sessionHash` derivation is a new protocol version, not an edit of v1.
 Machine-checkable companions live in `docs/protocol/`.
 
 | File | Purpose |
@@ -91,7 +93,7 @@ Eight fields joined by `|` (0x7C). The first is the literal `latido:v1`.
 | `chainId` | `^[A-Za-z0-9][A-Za-z0-9._-]{0,47}$` | Oracle at startup (`CHAIN_ID`); realm uses its own runtime value |
 | `realmPath` | `^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63})+$` | Oracle at startup (`REALM_PATH`); realm uses its own runtime value |
 | `challengeId` | `^[a-z0-9][a-z0-9-]{0,31}$` | Realm in `CreateChallenge`; oracle on input |
-| `user` | `^g1[02-9ac-hj-np-z]{38}$` (**provisional**, see section 8) | Oracle on input; realm takes it from the caller |
+| `user` | `^g1[02-9ac-hj-np-z]{38}$` (confirmed against a real address, see section 8) | Oracle on input; realm takes it from the caller |
 | `sessionHash` | `^[0-9a-f]{64}$` (derivation pending, D1) | Oracle computes; realm checks the syntax |
 | `score` | `^(0\|[1-9][0-9]*)$` (realm enforces 70..100) | Realm |
 | `expires` | `^[1-9][0-9]{0,18}$` (int64 seconds) | Realm |
@@ -183,19 +185,27 @@ Run the reference checks from the repository root:
 |---|---|---|
 | D1 | `sessionHash` derivation | **Approved**: option C1 (section 5) |
 | D2 | Attestation lifetime | **Approved**: 900 s, counted from the moment the oracle signs |
-| D3 | Strict field syntax (full bech32 `user`, id charsets, `samples` minimum 2, unknown fields rejected) | **Approved**; the `user` pattern stays provisional until section 8 item 1 |
+| D3 | Strict field syntax (full bech32 `user`, id charsets, `samples` minimum 2, unknown fields rejected) | **Approved**; the `user` pattern was confirmed against a real Gno v1.8.1 address (section 8) |
 | D4 | `start`/`end` equal first/last sample time | **Approved** |
 | D5 | Duplicate timestamps after truncation | **Approved**: reject the whole session, never merge or drop |
 
-## 8. Not verified yet
+## 8. Verification status
 
-1. **`user` pattern against real addresses.** The regex follows the bech32 format and
-   is verified only against one address recalled from public Gno documentation and
-   synthetic ones. Before any component implements it, run
-   `gnokey list | node docs/protocol/check/check-addresses.mjs` with addresses
-   produced by this project's Gno version. If any is rejected, the pattern changes
-   (and the vector with it) **before** freezing.
-2. Real TCX files: sampling rate, fractional seconds and time offsets are untested.
+### Confirmed
+
+- **`user` pattern against a real address.** The developer ran
+  `(cd /tmp && timeout 25 gnodev local 2>&1) | node check-addresses.mjs` with Gno v1.8.1.
+  `gnodev` printed `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5`: length 40, pattern OK,
+  bech32 checksum OK. Limits of this evidence: it is **one** address, and it is a
+  user-account address. Realm-derived addresses have the same format (bech32 over
+  20 bytes) but were not tested. If a later block finds an address this pattern
+  rejects, report it before changing anything.
+- Reference checks pass on the developer's machine (Node and Go), see the status line.
+
+### Not verified yet
+
+- Real TCX files: sampling rate, fractional seconds and time offsets are untested
+  (block 5B).
 - Gno's own `crypto/ed25519` against this vector (block 2). So far it is verified
   with Node/OpenSSL and Go's standard library only.
 - The runtime API the realm uses to read chain ID, realm path and caller (block 3).
