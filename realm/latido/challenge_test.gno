@@ -20,11 +20,14 @@ func TestChallengeIDs(t *testing.T) {
 
 func TestChallengeLifecycle(t *testing.T) {
 	previous := challenges
-	challenges = make(map[string]challenge)
+	oldIndex := challengeIndex
+	challengeIndex = make(map[int]string)
+	defer func() { challengeIndex = oldIndex }()
+	challenges = make(map[string]Challenge)
 	defer func() { challenges = previous }()
 	now := blockTime()
 	createChallenge("test", "Test", now+60)
-	want := challenge{"test", "Test", true, now + 60, now}
+	want := Challenge{"test", "Test", true, now + 60, now}
 	check := func() {
 		if len(challenges) != 1 || challenges["test"] != want {
 			t.Fatal("unexpected challenge state")
@@ -54,7 +57,10 @@ func TestActivationExpiry(t *testing.T) {
 	ctx := testing.GetContext()
 	defer testing.SetContext(ctx)
 	previous := challenges
-	challenges = make(map[string]challenge)
+	oldIndex := challengeIndex
+	challengeIndex = make(map[int]string)
+	defer func() { challengeIndex = oldIndex }()
+	challenges = make(map[string]Challenge)
 	defer func() { challenges = previous }()
 	now := blockTime()
 	expires := now + 10
@@ -62,8 +68,8 @@ func TestActivationExpiry(t *testing.T) {
 	createChallenge("second", "Race Two", expires)
 	check := func(first, second bool) {
 		if len(challenges) != 2 ||
-			challenges["first"] != (challenge{"first", "Race|One", first, expires, now}) ||
-			challenges["second"] != (challenge{"second", "Race Two", second, expires, now}) {
+			challenges["first"] != (Challenge{"first", "Race|One", first, expires, now}) ||
+			challenges["second"] != (Challenge{"second", "Race Two", second, expires, now}) {
 			t.Fatal("unexpected challenge state or expiry")
 		}
 	}

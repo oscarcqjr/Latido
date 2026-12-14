@@ -22,4 +22,17 @@ func checkImportedVector(t *testing.T, key, chain, path, id, user, hash string, 
 	if err != nil || msg != message || !pulseattest.Verify(pub, msg, signature) {
 		t.Fatal("imported pulseattest rejected frozen vector")
 	}
+
+	// Use a synthetic block just before expiration, independent of the
+	// wall clock and the provisional local namespace.
+	old, oldKey := challenges, oracleKey
+	defer func() { challenges, oracleKey = old, oldKey }()
+	challenges = make(map[string]Challenge)
+	challenges[id] = Challenge{id, "Vector", true, expires + 100, expires - 1000}
+	oracleKey = pub
+	p := Proof{User: user, ChallengeID: id, SessionHash: hash, Score: score}
+	verifyProof(p, chain, path, expires-1, expires, signature)
+	rejected(t, "latido: attestation expired", func() {
+		verifyProof(p, chain, path, expires, expires, signature)
+	})
 }

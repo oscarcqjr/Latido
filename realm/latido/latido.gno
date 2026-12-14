@@ -6,9 +6,10 @@ import "chain/runtime/unsafe"
 // Never use transaction origin to authorize later calls.
 var admin = unsafe.OriginCaller()
 var oracleKey []byte
-var challenges = make(map[string]challenge)
+var challenges = make(map[string]Challenge)
+var challengeIndex = make(map[int]string)
 
-type challenge struct {
+type Challenge struct {
 	ID        string
 	Name      string
 	Active    bool

@@ -32,7 +32,8 @@ func createChallenge(id, name string, expires int64) {
 	if expires <= now {
 		panic("latido: expiration must be in the future")
 	}
-	challenges[id] = challenge{id, name, true, expires, now}
+	challenges[id] = Challenge{id, name, true, expires, now}
+	challengeIndex[len(challenges)] = id
 }
 
 // SetChallengeActive changes the flag only. It never extends expiry.
