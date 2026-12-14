@@ -71,7 +71,7 @@ func decodeSignature(sigHex string) ([]byte, error) {
 // characters or contains non-hex characters, or empty inputs. Gno's
 // ed25519.Verify additionally rejects small-order public keys.
 func Verify(pubKey []byte, msg string, sigHex string) bool {
-	if len(pubKey) != publicKeySize {
+	if len(pubKey) != publicKeySize || len(msg) == 0 {
 		return false
 	}
 	sig, err := decodeSignature(sigHex)

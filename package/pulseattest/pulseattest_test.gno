@@ -1,6 +1,7 @@
 package pulseattest
 
 import (
+	"crypto/ed25519"
 	"encoding/hex"
 	"strings"
 	"testing"
@@ -132,6 +133,23 @@ func TestVerifyRejectsMalformedKeysAndSignatures(t *testing.T) {
 		if Verify(pub, c.message, c.signatureHex) {
 			t.Error(c.name + ": must not verify")
 		}
+	}
+}
+
+// PA-02: Node crypto.sign(null, ...) with one ephemeral Ed25519 key
+// over zero bytes and the UTF-8 bytes of "latido", respectively.
+func TestVerifyRejectsAuthenticEmptyMessage(t *testing.T) {
+	pub := mustDecode(t, "62928104a626388bf4f4a1d42c020667b3ccfadbde636e787fa017aad593e9b4")
+	const emptySig = "e0d2c442b554ca8d804d5ef6925843580804db8fb61a4292b915e9ab994a4628edcace0a8ab7aed70f47bbad1738994ac06b1466e9e9837f33d9fdc7504d0f0f"
+	const otherSig = "9bc363b615e9802ac2328c17c3adecbbd07da0e337ad23255aa3af86d1b78393a931586341068993b72bc2761bbc31272b8d53f0a4cd69e8618baa380adea503"
+	if !ed25519.Verify(pub, []byte(""), mustDecode(t, emptySig)) {
+		t.Fatal("invalid Ed25519 fixture for zero bytes")
+	}
+	if !Verify(pub, "latido", otherSig) || Verify(pub, "", otherSig) {
+		t.Fatal("invalid control for a different message")
+	}
+	if Verify(pub, "", emptySig) {
+		t.Error("PA-02: Verify accepted a valid Ed25519 signature over an empty message")
 	}
 }
 
