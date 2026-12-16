@@ -36,9 +36,13 @@ con comparación del estado persistente. Total esperado de 162 puntos.
 ## API
 
 Ejecutar `cd oracle && npm start`. Solo 127.0.0.1:8787. Se rechaza NODE_ENV=production.
-El dominio está fijado a dev y gno.land/r/dev/latido. No hay configuración
-remota de dominio ni de clave. Cada arranque genera un par Ed25519 efímero.
-El administrador local debe registrar la nueva clave al reiniciar.
+Sin variables de entorno se mantiene dev y gno.land/r/dev/latido.
+Para las demostraciones de red, LATIDO_PROFILE admite onyx o mainnet
+junto con LATIDO_DEPLOYER, una dirección pública Gno con checksum válido.
+El dominio queda fijo al arrancar. Consulta [el procedimiento](../DEPLOY.md).
+La validación del namespace reutiliza docs/protocol/check/lib.mjs.
+Cada arranque genera un par Ed25519 efímero. El administrador del realm
+debe registrar la nueva clave al reiniciar.
 
 - GET /v1/pubkey devuelve publicKey en hexadecimal minúsculo (64 caracteres).
 - POST /v1/attest recibe UTF-8 application/json según el

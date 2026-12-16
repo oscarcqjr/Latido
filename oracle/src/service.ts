@@ -1,3 +1,4 @@
+import { domainFor } from "./domain.ts";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { Hono } from "hono";
 import {
@@ -11,7 +12,6 @@ import {
 import { parseTcx } from "./tcx.ts";
 
 const limit = 2_000_000;
-const domain = { chainId: "dev", realmPath: "gno.land/r/dev/latido" };
 async function read(req: Request) {
   if (Number(req.headers.get("content-length")) > limit) reject("too_large");
   const reader = req.body?.getReader();
@@ -82,9 +82,12 @@ export function parseJson(text: string) {
 }
 type Attestation = Parameters<typeof message>[0] & { signature: string };
 export function createOracle({
+  profile = "local",
+  deployer = undefined as string | undefined,
   clock = () => Math.floor(Date.now() / 1000),
   capacity = 10000,
 } = {}) {
+  const domain = domainFor(profile, deployer);
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const key = Buffer.from(
     publicKey.export({ format: "jwk" }).x!,
