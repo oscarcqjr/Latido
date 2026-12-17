@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LATIDO · Session analysis</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="pulse" viewBox="0 0 24 24">
+        <path d="M2 12h5l3-9 4 18 3-9h5" />
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="M12 2 3.5 5.5v6q0 6 8.5 10.5 8.5-4.5 8.5-10.5v-6Z" />
+        <path d="m8 12 3 3 5-6" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="m8 12 3 3 5-6" />
+      </symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M6 5h13v13" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M12 2 3 7v10l9 5 9-5V7Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5" />
+      </symbol>
+      <symbol id="scan" viewBox="0 0 24 24">
+        <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M2 12h6l2-5 4 10 2-5h6" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M2 16v4m6-10v16m6-23v30m6-22v14m6-18v22m6-14v6" /></svg
+          >LATIDO
+        </div>
+        <div class="network">
+          <div class="switch" role="group" aria-label="Network mode">
+            <button class="plain" id="demo" aria-pressed="true">
+              Demo mode
+            </button>
+            <button class="plain" id="mainnet" aria-pressed="false">
+              Mainnet mode
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="chain" hidden>
+        <div class="row">
+          <strong>Gno.land · gnoland-1</strong
+          ><button id="connect" class="tinted">Connect Adena</button>
+        </div>
+        <div class="row">
+          <label for="select">Challenge</label
+          ><select id="select"></select
+          ><button class="plain" id="refresh">Refresh</button>
+        </div>
+        <p id="availability" role="status"></p>
+        <details id="profile" hidden>
+          <summary>View profile</summary>
+          <p id="address"></p>
+          <p id="totals"></p>
+          <div id="history"></div>
+          <button id="more" class="plain" hidden>Load more</button>
+        </details>
+      </div>
+      <div class="intro">
+        <div>
+          <h1>Session analysis</h1>
+          <p>
+            <span id="kind">Synthetic recording</span> <span>·</span>
+            <span id="challenge">heart-demo</span>
+          </p>
+        </div>
+        <button id="action" class="filled" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#scan" /></svg
+          ><span>Analyze recording</span>
+        </button>
+      </div>
+      <div id="drop">
+        <input type="file" accept=".json,.tcx" id="file" hidden />
+        <button class="tinted" id="choose">Import recording</button>
+        <div>
+          Drop a TCX or JSON file here · 2 MB max
+          <p>
+            Files go to the server for in-memory analysis only. Use synthetic
+            data.
+          </p>
+        </div>
+        <button id="reset" class="plain">Load demo</button>
+      </div>
+      <p id="notice" role="alert" hidden></p>
+      <div class="grid">
+        <section class="card signal">
+          <div class="row">
+            <h2>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#pulse" /></svg
+              >Heart rate
+            </h2>
+            <button class="plain" id="source" disabled>
+              View samples
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <dl class="metrics">
+            <div>
+              <dt>Average</dt>
+              <dd><span id="avg">–</span> <small>bpm</small></dd>
+            </div>
+            <div>
+              <dt>Peak</dt>
+              <dd><span id="peak">–</span> <small>bpm</small></dd>
+            </div>
+            <div>
+              <dt>Duration</dt>
+              <dd id="duration">–</dd>
+            </div>
+            <div>
+              <dt>Samples</dt>
+              <dd id="count">–</dd>
+            </div>
+          </dl>
+          <div class="plot">
+            <svg
+              id="chart"
+              role="img"
+              aria-label="Heart rate in beats per minute by elapsed time"
+            ></svg>
+          </div>
+        </section>
+        <section class="card result" aria-labelledby="panel">
+          <h2 id="panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#shield" /></svg
+            ><span id="panelName">Demo attestation</span>
+          </h2>
+          <div class="center" role="status">
+            <svg id="seal" viewBox="-110 -95 220 190" aria-hidden="true"></svg>
+            <div id="score" hidden>
+              <span id="value"></span><small> / 100</small>
+              <p>Recording quality</p>
+            </div>
+            <h3 id="state">Ready to analyze</h3>
+            <p id="description">
+              Check recording quality and verify the local oracle’s signature.
+            </p>
+          </div>
+          <div id="transaction" hidden>
+            <span>Transaction hash</span><code id="tx"></code
+            ><a id="proof" class="plain" target="_blank" rel="noopener" hidden
+              >View confirmed proof ↗</a
+            >
+          </div>
+          <div class="row resultFoot">
+            <span id="domain">Ed25519 · dev</span>
+            <button id="details" class="plain">
+              <span>How it works</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#info" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+      <section class="history">
+        <div class="row">
+          <h2>Historical mainnet proof</h2>
+          <span>Gno.land · gnoland-1</span>
+        </div>
+        <div class="card proof">
+          <div class="identity">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#box" />
+            </svg>
+            <div>
+              <strong>heart-demo</strong><span>Dec 17, 2026 · 16:31 UTC</span>
+            </div>
+          </div>
+          <div>
+            <span>Event</span
+            ><strong
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#check" /></svg
+              >ProofAccepted</strong
+            >
+          </div>
+          <div><span>Block</span><strong>2,351,488</strong></div>
+          <div><span>Score</span><strong>81 / 100</strong></div>
+          <a
+            class="tinted"
+            href="https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:proof/5183cc6e9a524041ee26345d25145931e727ff0926d7090ca955b73280047407"
+            target="_blank"
+            rel="noopener"
+            >View proof
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#link" /></svg
+          ></a>
+        </div>
+      </section>
+      <footer>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#info" /></svg
+        >Recording analysis stays off-chain. The signature verifies the oracle’s
+        statement. It cannot prove physical exercise or sensor authenticity.
+      </footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="row">
+        <h2 id="title"></h2>
+        <button class="plain" aria-label="Close" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
