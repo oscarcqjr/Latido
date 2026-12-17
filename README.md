@@ -2,11 +2,19 @@
 
 LATIDO analyzes heart-rate recordings off-chain and issues Ed25519 attestations that a Gno.land realm verifies. A demo user can submit a signed result and inspect the accepted proof in Gnoweb. Points are symbolic and have no monetary value.
 
+## Live on Gno.land mainnet
+
+[LATIDO realm](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido) · [pulseattest](https://gno.land/p/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/pulseattest) · [Challenge](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:challenge/heart-demo) · [Proof #1](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:proof/5183cc6e9a524041ee26345d25145931e727ff0926d7090ca955b73280047407) · [Account](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:user/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4)
+
+On 17 December 2026, LATIDO accepted its first proof on `gnoland-1` for the Gnome Tavern Hackathon 2026 demo. The synthetic recording scored 81 in `heart-demo`. The account then held 81 symbolic points, a one-day streak and one accepted proof. See the [deployment and event evidence](DEPLOY.md#mainnet-evidence).
+
+The score measures recording quality and continuity. The realm verifies the oracle’s signature. Neither establishes that someone exercised or that the sensor was genuine.
+
 ## Live on Onyx testnet
 
 [LATIDO realm](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido) · [pulseattest](https://onyx.testnets.gno.land/p/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/pulseattest) · [Challenge](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:challenge/heart-demo) · [Proof #1](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:proof/4a17909f69fc4eaf7b0d3bdee5eacb636e44e493fad836cd21b9e08bb8d63d8e) · [Account](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:user/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4)
 
-The first synthetic proof earned 81 symbolic points on 16 December 2026. [Block and event evidence](DEPLOY.md#onyx-evidence). Mainnet deployment and the demo video are pending.
+The first synthetic proof earned 81 symbolic points on 16 December 2026. [Block and event evidence](DEPLOY.md#onyx-evidence).
 
 ## How it works
 

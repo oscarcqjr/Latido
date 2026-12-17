@@ -1,5 +1,33 @@
 # LATIDO publication and demo runbook
 
+## Mainnet evidence
+
+[LATIDO realm](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido) · [pulseattest](https://gno.land/p/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/pulseattest) · [Challenge](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:challenge/heart-demo) · [Proof #1](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:proof/5183cc6e9a524041ee26345d25145931e727ff0926d7090ca955b73280047407) · [Account](https://gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:user/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4)
+
+On 17 December 2026, both modules were live on Gno.land mainnet (`gnoland-1`) after GPAS approval. The RPC query `vm/qpkgmeta_json` returned `live` for both and identified `g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4` as their creator. The first two heights below record submission to the chain. GPAS approval came later.
+
+| Operation | Block | Execution result |
+| --- | --- | --- |
+| Publish pulseattest | [2341093](https://rpc.gno.land/block?height=2341093) | [Success](https://rpc.gno.land/block_results?height=2341093) |
+| Publish LATIDO | [2341142](https://rpc.gno.land/block?height=2341142) | [Success](https://rpc.gno.land/block_results?height=2341142) |
+| `SetOracleKey` | [2351445](https://rpc.gno.land/block?height=2351445) | [Success](https://rpc.gno.land/block_results?height=2351445) |
+| `CreateChallenge` for `heart-demo` | [2351459](https://rpc.gno.land/block?height=2351459) | [Success](https://rpc.gno.land/block_results?height=2351459) |
+| `SubmitProof` | [2351488](https://rpc.gno.land/block?height=2351488) | [Success](https://rpc.gno.land/block_results?height=2351488) |
+
+At 16:31:25 UTC, block 2351488 contained a single transaction. Its SHA-256 hash, computed over the decoded transaction bytes and encoded in Base64, was `eZfzI0D3ThI3xU0G20zulz4HnDlmeQYXG7r1Pc7KE1U=`. LATIDO emitted one `ProofAccepted` event.
+
+| Attribute | Value |
+| --- | --- |
+| user | `g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4` |
+| challengeID | `heart-demo` |
+| sessionHash | `5183cc6e9a524041ee26345d25145931e727ff0926d7090ca955b73280047407` |
+| score | 81 |
+| day | 20804 |
+
+At verification time, `vm/qrender` showed an active challenge and one accepted proof. The account had 81 symbolic points and a one-day streak.
+
+The demo used synthetic heart-rate data. The oracle assessed recording quality off-chain and the realm verified the signed attestation. Neither check proves physical exertion or sensor authenticity. The experimental evidence and movement labs do not authorize signatures.
+
 ## Onyx evidence
 
 [LATIDO realm](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido) · [pulseattest](https://onyx.testnets.gno.land/p/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/pulseattest) · [Challenge](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:challenge/heart-demo) · [Proof #1](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:proof/4a17909f69fc4eaf7b0d3bdee5eacb636e44e493fad836cd21b9e08bb8d63d8e) · [Account](https://onyx.testnets.gno.land/r/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4/latido:user/g1nj5veq4vlmmmzr6zd9w424n6stkvupjsxclrg4)
@@ -16,9 +44,11 @@ Verified on 16 December 2026 on `onyx-1`. Both modules reported `live` with the 
 | score | 81 |
 | day | 20803 |
 
-## Mainnet preparation
+## Deployment procedure for reference
 
-Mainnet is pending. Run from the repository root in Bash with Gno v1.8.1. See [networks and funding](https://docs.gno.land/builders/getting-started/) and [gnokey](https://docs.gno.land/resources/gnokey/). Use a trusted private terminal. Never share secrets. Use only the authorized v2 wallet. Do not repeat publication on Onyx.
+Publication and the synthetic demo are complete on both networks. Do not repeat these transactions. The evidence links above are read-only and require no wallet or GNOT.
+
+Run from the repository root in Bash with Gno v1.8.1. See [networks and funding](https://docs.gno.land/builders/getting-started/) and [gnokey](https://docs.gno.land/resources/gnokey/). Use a trusted private terminal. Never share secrets. Use only the authorized v2 wallet.
 
 ## Prepare once
 
