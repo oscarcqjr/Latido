@@ -1,7 +1,7 @@
 import type { Finding, Point } from "./types.ts";
 import { maxBridgeSeconds } from "./temporal.ts";
 
-// Criterios experimentales de repetición exacta, sin estimación de autoría.
+// Experimental exact repetition criteria. They cannot identify the author.
 export function synthetic(points: readonly Point[]) {
   const findings: Finding[] = [];
   let repeats = 0,
@@ -29,11 +29,11 @@ export function synthetic(points: readonly Point[]) {
       code: "plateau",
       count: plateaus,
       explanation:
-        "BPM idénticos durante al menos 60 s. Posible estabilidad, redondeo, suavizado o sensor bloqueado.",
+        "Identical BPM for at least 60 s may reflect stability, rounding, smoothing or a stuck sensor.",
     });
 
-  // Dentro de tramos de cadencia de muestreo uniforme, comparar con cada
-  // desfase fijo. Retener el tramo más largo y el menor período en empates.
+  // Compare each fixed lag within uniformly sampled runs.
+  // Keep the longest run and break ties by shortest period.
   let periodic: null | {
     periodSamples: number;
     periodSeconds: number;
@@ -86,7 +86,7 @@ export function synthetic(points: readonly Point[]) {
       code: "periodic",
       count: 1,
       explanation:
-        "Se repite exactamente un bloque variable con muestreo uniforme. Revisar cuantización, procesamiento o generación artificial.",
+        "A uniformly sampled block of varying values repeats exactly. Check for quantization, processing or artificial generation.",
     });
   return {
     findings,

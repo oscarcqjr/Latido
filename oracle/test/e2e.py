@@ -1,4 +1,4 @@
-"""Nodo real temporal. Reutiliza el entorno local de la integración 3F."""
+"""Temporary real node using the local 3F integration environment."""
 import http.client
 import datetime
 import socket
@@ -41,7 +41,7 @@ def exercise(tmp, _, owner, _signer, call, query):
         try:
             with selectors.DefaultSelector() as sel:
                 sel.register(server.stdout, selectors.EVENT_READ)
-                assert sel.select(timeout=10), "Tiempo agotado al iniciar el oráculo"
+                assert sel.select(timeout=10), "Oracle startup timed out"
             port = int(server.stdout.readline())
 
             def request(method, path, body=None, headers=None):
@@ -96,7 +96,7 @@ def exercise(tmp, _, owner, _signer, call, query):
                 assert "ProofAccepted" not in replay
                 assert local.number(query("ProofCount()")) == count
                 assert local.number(query(f'PointsOf("{owner}")')) == 81*count
-                print(challenge, "OK HTTP → SubmitProof → ProofAccepted × 1, 81 puntos, replay rechazado")
+                print(challenge, "OK HTTP → SubmitProof → ProofAccepted × 1, 81 points, replay rejected")
         finally:
             server.terminate()
             try:
@@ -108,7 +108,7 @@ def exercise(tmp, _, owner, _signer, call, query):
 
 if __name__ == "__main__":
     if not __debug__:
-        raise RuntimeError("Se requieren aserciones")
-    # Solo se sustituye la carga de trabajo del benchmark, sin simular RPC ni firmas.
+        raise RuntimeError("Assertions must be enabled")
+    # Replace only the benchmark workload. Use real RPC and signatures.
     with tempfile.TemporaryDirectory() as tmp, patch.object(local, "benchmark", partial(exercise, Path(tmp))):
         local.integration(Path(tmp), instrumented=False, sizes=[1])

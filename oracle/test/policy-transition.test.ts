@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-// Modelo de laboratorio sin uso de la caché, firmas ni material de clave.
-test("5E simulación de aislamiento de época, política, evidencia y destino", () => {
+// Lab model without access to the cache, signatures or key material.
+test("5E simulated isolation of epoch, policy, evidence and destination", () => {
   const saved = {
     c1: "same",
     identity: "evaluation-A",
@@ -24,7 +24,7 @@ test("5E simulación de aislamiento de época, política, evidencia y destino", 
   assert(!reuse(saved, 900));
   for (const key of Object.keys(saved))
     assert(!reuse({ ...saved, [key]: "B" }, 899));
-  // Invalidar la caché no invalida una entrega anterior en el realm v1.
+  // Invalidating the cache does not invalidate an earlier submission to the v1 realm.
   const stillValid = (epoch: string, block: number) =>
     epoch === saved.keyEpoch && block < 900;
   assert(stillValid("A", 899));

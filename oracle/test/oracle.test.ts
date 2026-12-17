@@ -12,7 +12,7 @@ import {
   recordQualityScore,
 } from "../src/session.ts";
 import { truncate, parseTcx } from "../src/tcx.ts";
-test("C1, coherencia y exclusiones", () => {
+test("C1, consistency and exclusions", () => {
   for (const v of sv.sessionHash) {
     const data = parseSession(v.session);
     assert.equal(computeSessionHash(data), v.sessionHash);
@@ -27,7 +27,7 @@ test("C1, coherencia y exclusiones", () => {
   for (const v of sv.coherence.invalid)
     assert.throws(() => parseSession(v.session), /bad_timestamps/);
 });
-test("UTC y truncamiento TCX con vectores", () => {
+test("UTC and TCX truncation with vectors", () => {
   for (const v of av.timestamps.valid) assert.equal(unix(v.value), v.unix);
   for (const v of av.timestamps.invalid) assert.throws(() => unix(v));
   for (const v of sv.normalization.truncate) {
@@ -55,7 +55,7 @@ function verifyMessage(key: string, msg: string, sig: string) {
   });
   return verify(null, Buffer.from(msg), publicKey, Buffer.from(sig, "hex"));
 }
-test("mensajes congelados y firmas Ed25519", () => {
+test("frozen messages and Ed25519 signatures", () => {
   for (const v of av.shouldVerify) {
     assert.equal(message(v.fields), v.message);
     assert.ok(
@@ -63,7 +63,7 @@ test("mensajes congelados y firmas Ed25519", () => {
     );
   }
 });
-test("límites de duración, densidad y antigüedad", () => {
+test("duration, density and age limits", () => {
   const check = (s: ReturnType<typeof session>) =>
     evaluate(parseSession(s), now);
   assert.equal(check(session()), 81);
@@ -77,7 +77,7 @@ test("límites de duración, densidad y antigüedad", () => {
   sparse.samples.splice(1, 1);
   assert.throws(() => check(sparse), /low_density/);
 });
-test("intervalos y BPM inclusivos", () => {
+test("inclusive interval and BPM bounds", () => {
   const s = session(600, 1);
   s.samples.splice(1, 59);
   s.samples[0].bpm = 35;
@@ -91,7 +91,7 @@ test("intervalos y BPM inclusivos", () => {
   s.samples.splice(1, 1);
   assert.throws(() => evaluate(parseSession(s), now), /gap/);
 });
-test("puntuación entera, escalones y saturación", () => {
+test("integer scoring, steps and saturation", () => {
   for (const [d, step, expected] of [
     [600, 10, 81],
     [900, 5, 90],
@@ -104,7 +104,7 @@ test("puntuación entera, escalones y saturación", () => {
   assert.equal(recordQualityScore(630, 106, 6), 86);
   assert.equal(recordQualityScore(600, 61, 60), 72);
 });
-test("esquema estricto y filtros", () => {
+test("strict schema and filters", () => {
   const s = session();
   for (const invalid of [
     { ...s, chainId: "dev" },
@@ -128,7 +128,7 @@ test("esquema estricto y filtros", () => {
   s.source.device = " ";
   assert.throws(() => evaluate(parseSession(s), now), /unknown_source/);
 });
-test("TCX sin inferir manualEntry, DTD, dispositivo y muestras incompletas", () => {
+test("TCX device, DTD and incomplete samples without inferring manualEntry", () => {
   const read = (x: string) => parseTcx(x, user, "demo");
   const s = read(xml());
   assert.equal(s.source.manualEntry, null);
@@ -146,7 +146,7 @@ test("TCX sin inferir manualEntry, DTD, dispositivo y muestras incompletas", () 
   ])
     assert.throws(() => read(input));
 });
-test("HTTP, firma, dominio, reutilización entre formatos y rotación", async () => {
+test("HTTP signing, domain, reuse across formats and rotation", async () => {
   const app = createOracle();
   const pub = async (a: typeof app) =>
     ((await (await a.request("/v1/pubkey")).json()) as { publicKey: string })
@@ -180,7 +180,7 @@ test("HTTP, firma, dominio, reutilización entre formatos y rotación", async ()
     409,
   );
 });
-test("HTTP rechaza exceso, claves duplicadas, dominio inyectado, origen y errores sin eco", async () => {
+test("HTTP rejects oversized bodies, duplicate keys, injected domains and origins without echoing input", async () => {
   const app = createOracle();
   const send = (body: string, headers = {}) =>
     app.request("/v1/attest", {
@@ -201,7 +201,7 @@ test("HTTP rechaza exceso, claves duplicadas, dominio inyectado, origen y errore
   assert.equal((await err.text()).includes("synthetic-secret"), false);
   assert.equal((await send(raw)).status, 200);
 });
-test("límites estructurales, calendario y validación de campos firmados", () => {
+test("structural limits, calendar and signed field validation", () => {
   const s = session(19999, 1);
   assert.equal(parseSession(s).samples.length, 20000);
   assert.throws(() => parseSession({ ...s, samples: s.samples.slice(0, 1) }));
@@ -225,7 +225,7 @@ test("límites estructurales, calendario y validación de campos firmados", () =
   ])
     assert.throws(() => message({ ...f, ...changes }));
 });
-test("JSON y XML malformados, UTF-8 y límite por bytes", async () => {
+test("malformed JSON and XML, UTF-8 and byte limit", async () => {
   const app = createOracle();
   const post = (body: BodyInit, type = "application/json") =>
     app.request("/v1/attest", {
@@ -244,7 +244,7 @@ test("JSON y XML malformados, UTF-8 y límite por bytes", async () => {
   );
   assert.equal((await post(raw.padEnd(2000000))).status, 200);
 });
-test("TCX rechaza bloques de pulso duplicados y varias actividades", () => {
+test("TCX rejects duplicate heart rate blocks and multiple activities", () => {
   for (const invalid of [
     xml().replace("<HeartRateBpm>", "<HeartRateBpm/><HeartRateBpm>"),
     xml().replace("<Activity>", "<Activity/><Activity>"),

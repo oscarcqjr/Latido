@@ -6,7 +6,7 @@ import { adapt } from "../src/lab/adapt.ts";
 import { inspect, compareWindows } from "../src/lab/compatibility.ts";
 import { computeSessionHash, evaluate } from "../src/session.ts";
 const run = (patch: Partial<Scenario>) => inspect({ ...baseline, ...patch });
-test("5F representaciones, P0 y separación entre contrato y evidencia", () => {
+test("5F representations, P0 and separation of schema from evidence", () => {
   const good = run({});
   assert.equal(good.status, "compatible");
   assert.equal(good.result, "insufficient_evidence");
@@ -29,7 +29,7 @@ test("5F representaciones, P0 y separación entre contrato y evidencia", () => {
     assert.equal(run(patch).status, "unauthorized_transformation");
   assert.equal(run({ overlap: true }).status, "structural_conflict");
 });
-test("5F minuto completo y desplazamientos sin inventar pasos", () => {
+test("5F full minute and offsets without inventing steps", () => {
   const r = run({ intervalSeconds: 60 });
   assert.equal(r.status, "insufficient_resolution");
   assert.equal(r.metrics?.jointSeconds, 600);
@@ -46,7 +46,7 @@ test("5F minuto completo y desplazamientos sin inventar pasos", () => {
   );
   assert.deepEqual(run({ intervalSeconds: 60 }), r);
 });
-test("5F contador por época, pausa y límites verificables", () => {
+test("5F counter per epoch, pause and verifiable boundaries", () => {
   const src = generate({
     ...baseline,
     movement: "counter",
@@ -74,7 +74,7 @@ test("5F contador por época, pausa y límites verificables", () => {
   corrupt.movement[1] = { ...corrupt.movement[1], value: 1 };
   assert.equal(adapt(corrupt).ok, false);
 });
-test("5F límites, C1 y calidad invariantes", () => {
+test("5F limits and invariance of C1 and quality", () => {
   const s = {
     ...baseline,
     durationSeconds: 14400,
@@ -108,7 +108,7 @@ test("5F límites, C1 y calidad invariantes", () => {
       /invalid_scenario/,
     );
 });
-test("5F privacidad, módulos permitidos e inmutabilidad", () => {
+test("5F privacy, allowed modules and immutability", () => {
   const root = new URL("../src/lab/", import.meta.url);
   for (const file of readdirSync(root)) {
     const text = readFileSync(new URL(file, root), "utf8");

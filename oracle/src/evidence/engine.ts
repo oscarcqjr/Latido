@@ -18,33 +18,33 @@ export function analyze(
   windowSeconds: 15 | 30 | 60 = 30,
 ) {
   if (![15, 30, 60].includes(windowSeconds))
-    throw new RangeError("Ventana no admitida");
+    throw new RangeError("Unsupported window");
   if (samples.length > 20000)
-    return unavailable("sample_limit", "El registro supera 20000 muestras.");
+    return unavailable("sample_limit", "The recording exceeds 20000 samples.");
   const points: Point[] = [];
   for (const sample of samples) {
     if (!Number.isInteger(sample?.bpm) || sample.bpm < 0 || sample.bpm > 300)
       return unavailable(
         "invalid_bpm",
-        "BPM fuera del contrato estructural v1.",
+        "BPM outside the v1 schema range.",
       );
     let second: number;
     try {
       second = unix(sample.t);
     } catch {
-      return unavailable("invalid_time", "Timestamp incompatible con UTC v1.");
+      return unavailable("invalid_time", "Timestamp does not meet v1 UTC requirements.");
     }
     if (points.length && second <= points.at(-1)!.second)
       return unavailable(
         "invalid_time",
-        "El orden temporal no es estrictamente creciente.",
+        "Timestamps must be strictly increasing.",
       );
     points.push({ second, bpm: sample.bpm });
   }
   if (points.length < 2)
     return unavailable(
       "insufficient_samples",
-      "Faltan muestras para calcular intervalos.",
+      "Too few samples to calculate intervals.",
     );
   const time = temporal(points, windowSeconds);
   const findings: Finding[] = [];
@@ -53,7 +53,7 @@ export function analyze(
       kind: "uncertainty",
       code: "gap",
       count: time.gaps,
-      explanation: "Intervalos superiores a 10 s sin cobertura inferida.",
+      explanation: "Intervals longer than 10 s have no inferred coverage.",
     });
   const sparse =
     time.emptyWindows + time.windows.filter((w) => w.samples < 2).length;
@@ -62,7 +62,7 @@ export function analyze(
       kind: "uncertainty",
       code: "sparse_window",
       count: sparse,
-      explanation: "Ventanas con menos de dos muestras.",
+      explanation: "Some windows contain fewer than two samples.",
     });
   const changes = physiological(points);
   const patterns = synthetic(points);

@@ -8,7 +8,7 @@ import {
 import { analyzeMultimodal } from "../src/evidence/multimodal.ts";
 import { interval, motion } from "./movement-fixtures.ts";
 import { session } from "./fixtures.ts";
-test("5D-C: garantías hipotéticas individuales y fallo conservador", () => {
+test("5D-C: individual hypothetical assurances and conservative failure", () => {
   const p0 = importedSource();
   const p1: Guarantees = { ...p0, deliveryOrigin: "verified" };
   const p2: Guarantees = { ...p1, providerAuthorization: "verified" };
@@ -41,7 +41,7 @@ test("5D-C: garantías hipotéticas individuales y fallo conservador", () => {
     "P0",
   );
 });
-test("5D-C: dos fuentes P0 independientes, sin elevación por metadatos", () => {
+test("5D-C: two independent P0 sources without metadata upgrades", () => {
   const samples = session(600, 10, 600).samples.map((s) => ({
     ...s,
     level: "P4",

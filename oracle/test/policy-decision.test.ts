@@ -4,7 +4,7 @@ import { report, simulate, verified } from "./policy-fixtures.ts";
 import { importedSource } from "../src/evidence/provenance.ts";
 import { decide } from "../src/evidence/policy/decision.ts";
 import type { Requirements } from "../src/evidence/policy/types.ts";
-test("5E P0 coherente y doble P4 simulada con vínculo independiente", () => {
+test("5E consistent P0 and two simulated P4 signals with an independent binding", () => {
   const a = report();
   assert.equal(a.result, "insufficient_evidence");
   assert.equal(a.primaryReason, "cardiacOrigin");
@@ -41,7 +41,7 @@ test("5E P0 coherente y doble P4 simulada con vínculo independiente", () => {
     "insufficient_evidence",
   );
 });
-test("5E precedencia, advertencias, catálogo cerrado y orden", () => {
+test("5E precedence, warnings, closed catalog and order", () => {
   const s = report().requirements;
   const warn = simulate(s, verified, verified, "verified", [
     "plateau",

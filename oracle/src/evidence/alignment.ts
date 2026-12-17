@@ -7,8 +7,8 @@ import type {
   LagSeconds,
 } from "./movement-types.ts";
 
-// Entrada interna ya validada. El eje es el del movimiento. Para un retardo L
-// se observa el corazón en t+L, sin mover muestras ni extender la sesión.
+// Internal input has already been validated. Use the movement timeline.
+// For lag L, observe heart rate at t+L without moving samples or extending the session.
 export function align(
   points: readonly Point[],
   motion: MovementSeries,
@@ -16,7 +16,7 @@ export function align(
   lag: LagSeconds = 0,
 ) {
   if (![15, 30, 60].includes(width) || ![0, 15, 30, 60, 90].includes(lag))
-    throw new RangeError("Ventana o retardo no admitido");
+    throw new RangeError("Unsupported window or lag");
   const origin = points[0].second;
   const end = points.at(-1)!.second;
   const durationSeconds = end - origin;
@@ -41,7 +41,7 @@ export function align(
     conflictSeconds = 0;
   for (const s of motion.segments) {
     const stop = Math.min(s.end, end);
-    // Un intervalo mide como máximo 300 s. Las ventanas vacías no se enumeran.
+    // Intervals last at most 300 s. Skip empty windows.
     for (let start = Math.max(origin, s.start); start < stop;) {
       const index = Math.floor((start - origin) / width);
       const b = bins.get(index) ?? empty(index);

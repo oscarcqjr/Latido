@@ -1,46 +1,46 @@
-# Análisis interno de BPM · 5B y 5C
+# Internal BPM analysis · 5B and 5C
 
-Desde oracle, importar `analyze` de `./src/evidence/engine.ts` y llamar
-`analyze(session.samples, 30)` con muestras normalizadas v1. Las ventanas
-admiten 15, 30 (por defecto) o 60 segundos. El motor no forma parte de
-/v1/attest. No calcula puntos, firma, persiste ni decide admisión. El
-informe contiene información cardíaca derivada potencialmente sensible.
-Mantenerlo en memoria y fuera de logs, respuestas y Git.
+From `oracle`, import `analyze` from `./src/evidence/engine.ts` and call
+`analyze(session.samples, 30)` with normalized v1 samples. Window sizes are
+15, 30 (default) or 60 seconds. This experimental engine runs separately from
+`/v1/attest`. It does not award points, sign, persist data or decide admission.
+Reports contain potentially sensitive derived heart rate information.
+Keep them in memory and out of logs, responses and Git.
 
-## Interpretación
+## Interpretation
 
-- available indica si se pueden calcular métricas. Sin dos muestras hay
-  incertidumbre. Tiempos inválidos o no crecientes, BPM fuera del contrato
-  entero 0–300 o más de 20000 muestras impiden el análisis. El llamante
-  valida el resto del documento con el parser existente.
-- time usa segundos desde la primera muestra. Las ventanas son semiabiertas
-  y el extremo final pertenece a la última ventana. Se omiten ventanas
-  vacías, contadas en emptyWindows. El desplazamiento permite ubicarlas
-  sin reservar memoria proporcional al tiempo transcurrido.
-- Cobertura estimada suma intervalos de hasta 10 s inclusive. Un intervalo
-  mayor queda íntegramente desconocido. Esto permite analizar el ejemplo
-  de 4F y es independiente del máximo de 60 s de admisión. No se interpolan
-  BPM. Solo se comparan medianas de ventanas consecutivas completamente
-  cubiertas y con al menos dos muestras cada una. null indica dato ausente.
-- Distribuciones por muestra, sin ponderación temporal. Media, extremos,
-  cuartiles interpolados sobre (n−1)p, rango intercuartílico y desviación
-  absoluta mediana sin escalar. La mayor densidad de un tramo puede sesgar
-  las estadísticas globales. changes usa diferencias con signo en BPM y
-  pendientes absolutas en BPM/s sobre intervalos cubiertos. No mide HRV.
-- Con al menos 12 diferencias se señalan pendientes superiores a Q3 + 3 IQR
-  de esta misma serie cuando el cambio supera una unidad de BPM. patterns
-  cuenta pares iguales y mesetas continuas de al menos 60 s. Busca bloques
-  variables exactos de 2–8 muestras en tramos uniformes, con un mínimo de
-  cuatro ciclos completos y 12 muestras. Conserva el tramo más largo y,
-  en empate, el menor período. cycles cuenta bloques completos de muestras.
-- anomaly señala un patrón revisable. uncertainty expresa falta de información
-  o ambigüedad. contradiction indica incompatibilidad verificable con el
-  contrato o el rango de admisión vigente de 35–220 BPM. Los indicadores
-  experimentales pueden reflejar redondeo, actividad rítmica, suavizado,
-  transiciones o fallos de adquisición. La ausencia de alertas tampoco
-  demuestra actividad. No se evalúan movimiento, procedencia ni identidad.
+- `available` indicates whether metrics can be calculated. Fewer than two
+  samples imply uncertainty. Invalid or non-increasing times, BPM outside
+  the integer range 0–300 or more than 20000 samples prevent analysis.
+  The caller validates the rest of the document with the existing parser.
+- `time` uses seconds from the first sample. Windows are half-open, with
+  the final endpoint included in the last window. Empty windows are omitted
+  and counted in `emptyWindows`. Offsets locate them without allocating
+  memory proportional to elapsed time.
+- Estimated coverage sums intervals of up to 10 s inclusive. Longer intervals
+  remain entirely unknown. This supports the 4F example independently of
+  the 60 s admission limit. The engine never interpolates BPM. It compares
+  medians only across consecutive, fully covered windows with at least two
+  samples each. `null` denotes missing data.
+- Sample distributions use no time weighting. Statistics include the mean,
+  extremes, quartiles interpolated at (n−1)p, interquartile range and unscaled
+  median absolute deviation. Dense segments can bias overall statistics.
+  `changes` uses signed BPM differences and absolute slopes in BPM/s across
+  covered intervals. It does not measure HRV.
+- With at least 12 differences, the engine flags slopes above Q3 + 3 IQR
+  for this series when the change exceeds one BPM. `patterns` counts equal
+  pairs and continuous plateaus of at least 60 s. It searches uniformly
+  sampled runs for exactly repeating variable blocks of 2–8 samples with
+  at least four complete cycles and 12 samples. It keeps the longest run,
+  breaking ties by shortest period. `cycles` counts complete sample blocks.
+- `anomaly` flags a pattern for review. `uncertainty` indicates missing
+  information or ambiguity. `contradiction` identifies a verifiable conflict
+  with the schema or the current admission range of 35–220 BPM. Experimental
+  indicators may reflect rounding, rhythmic activity, smoothing, transitions
+  or recording failures. A lack of alerts cannot establish activity.
+  The engine does not assess movement, provenance or identity.
 
-## Reproducción desde oracle
+## Reproduce from the oracle directory
 
 ```sh
 npm run check
@@ -50,12 +50,12 @@ node test/evidence-benchmark.ts
 node test/benchmark.ts
 ```
 
-El benchmark interno usa 3 calentamientos y 20 mediciones por combinación.
-Alternancia uniforme, serie irregular determinista y muestras cada 60 s
-cubren distintos costes de clasificación y ventanas. Los tamaños de 20000
-son estructurales y exceden las cuatro horas de admisión. Los máximos de
-RSS y heap muestreados pertenecen al proceso entero. El benchmark de 4F
-mide otra ruta que incluye Hono, parser y firma. Comparar medianas para
-estimar el orden de magnitud sin sumar percentiles como latencia observada.
-El análisis utiliza O(n) memoria y O(n log n) tiempo por la ordenación para
-cuantiles. Los siete desfases de periodicidad se recorren en tiempo lineal.
+The internal benchmark uses 3 warmups and 20 measurements per combination.
+Uniform alternation, a deterministic irregular series and samples every 60 s
+exercise different classification and window costs. Cases with 20000 samples
+test structural limits and exceed the four-hour admission limit. Sampled RSS
+and heap peaks cover the entire process. The 4F benchmark measures a separate
+path including Hono, parsing and signing. Compare medians to estimate scale.
+Adding percentiles does not yield observed latency. Analysis uses O(n) memory
+and O(n log n) time for quantile sorting. The seven periodicity lags take
+linear time.

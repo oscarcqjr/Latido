@@ -34,9 +34,9 @@ function timestamp(t: unknown) {
   }
 }
 
-// El contrato cerrado contiene exactamente tres claves y cuatro por intervalo.
-// Contar los separadores antes de JSON.parse permite detectar incluso duplicados
-// escritos con escapes. Limitar profundidad antes del recorrido del reviver.
+// The closed schema has exactly three keys and four per interval.
+// Count separators before JSON.parse to catch duplicate keys even when
+// escaped. Limit depth before the reviver traverses the input.
 function decode(raw: string | Uint8Array) {
   if (
     raw.length > limit ||
@@ -75,7 +75,7 @@ function decode(raw: string | Uint8Array) {
         if (typeof value !== "number") return value;
         if (!ctx?.source || !Number.isSafeInteger(value))
           fail("movement_invalid_value");
-        // Verificar escala decimal original incluso si Number redondeó a entero.
+        // Check the original decimal scale even if Number rounded to an integer.
         const [base, exponent = "0"] = ctx.source.split(/[Ee]/);
         const digits = base.replace("-", "").replace(".", "");
         const fraction = base.includes(".")
@@ -122,7 +122,7 @@ export function parseMovement(input: unknown): MovementSeries {
   for (const row of data.intervals) {
     if (!fields(row, ["start", "end", "steps", "cadenceMilliSpm"]))
       fail("movement_invalid_fields");
-    // Dos extremos adyacentes idénticos ya pasaron la validación UTC estricta.
+    // Identical adjacent endpoints have already passed strict UTC validation.
     const start =
       segments.length && row.start === previousEnd
         ? segments[segments.length - 1].end
@@ -152,7 +152,7 @@ export function parseMovement(input: unknown): MovementSeries {
   return { modality: data.modality, segments };
 }
 
-// Numerador no negativo, redondeo de mitades hacia arriba.
+// Round nonnegative numerators half up.
 export function rate(numerator: number, seconds: number) {
   return seconds
     ? Math.floor((numerator + Math.floor(seconds / 2)) / seconds)

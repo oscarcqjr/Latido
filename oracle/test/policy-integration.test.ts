@@ -6,7 +6,7 @@ import { computeSessionHash, parseSession, evaluate } from "../src/session.ts";
 import { report, coherent, simulate, walk } from "./policy-fixtures.ts";
 import { evaluateEvidence } from "../src/evidence/policy/evaluate.ts";
 import { motion, interval, maximal } from "./movement-fixtures.ts";
-test("5E 80–81, C1, score y perfil TCX", () => {
+test("5E 80–81, C1, score and TCX profile", () => {
   const s = parseSession(session(600, 10, 600));
   const hash = computeSessionHash(s);
   const a = report(s);
@@ -21,7 +21,7 @@ test("5E 80–81, C1, score y perfil TCX", () => {
     report: a,
   });
 });
-test("5E admisibilidad, segundos límite y máximos estructurales", () => {
+test("5E admissibility, time boundaries and structural maxima", () => {
   const s = coherent();
   assert.equal(report(s, null, 599).primaryReason, "future");
   assert.equal(report(s, null, 259200).primaryReason, "movement_missing");
@@ -45,7 +45,7 @@ test("5E admisibilidad, segundos límite y máximos estructurales", () => {
   gap.samples.splice(1, 1);
   assert.equal(report(gap).primaryReason, "gap");
 });
-test("5E inyección, solapamiento y precedencia estructural", () => {
+test("5E injection, overlap and structural precedence", () => {
   const s = coherent();
   for (const prop of [
     "policy",

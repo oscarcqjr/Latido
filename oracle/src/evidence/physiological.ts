@@ -1,7 +1,7 @@
 import type { Finding, Point } from "./types.ts";
 import { describe, maxBridgeSeconds } from "./temporal.ts";
 
-// Diferencias de BPM publicados, sin reconstruir intervalos entre latidos.
+// Use differences in reported BPM without reconstructing beat intervals.
 export function physiological(points: readonly Point[]) {
   const findings: Finding[] = [];
   const differences: number[] = [],
@@ -23,11 +23,11 @@ export function physiological(points: readonly Point[]) {
       code: "outside_policy",
       count: outside,
       explanation:
-        "Muestras fuera del intervalo de admisión vigente de 35 a 220 BPM. Es una incompatibilidad con la política.",
+        "Samples fall outside the current admission range of 35 to 220 BPM and violate the policy.",
     });
   const absoluteRate = describe(rates);
-  // Cerca exterior de Tukey sobre pendientes absolutas locales. Si el
-  // rango intercuartílico es cero, ignorar saltos de una unidad de BPM.
+  // Apply Tukey's outer fence to absolute local slopes. When the
+  // interquartile range is zero, ignore changes of one BPM.
   const fence =
     absoluteRate && rates.length >= 12
       ? absoluteRate.q3 + 3 * absoluteRate.iqr
@@ -38,7 +38,7 @@ export function physiological(points: readonly Point[]) {
       code: "short_series",
       count: 1,
       explanation:
-        "Menos de 12 intervalos comparables para estimar discontinuidades.",
+        "Fewer than 12 comparable intervals available to estimate discontinuities.",
     });
   else {
     const jumps = rates.filter(
@@ -50,7 +50,7 @@ export function physiological(points: readonly Point[]) {
         code: "outlying_change",
         count: jumps,
         explanation:
-          "Pendientes atípicas respecto a esta serie. Posibles transiciones de actividad o artefactos de adquisición.",
+          "Unusual slopes for this series may reflect activity transitions or recording artifacts.",
       });
   }
   return {

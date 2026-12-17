@@ -14,7 +14,7 @@ export function unknowns(): Requirements {
     aperiodic: "unknown",
   };
 }
-// Reductor interno sobre requisitos abstractos. No interpreta certificados ni entradas externas.
+// Internal reducer for abstract requirements. It does not interpret certificates or external inputs.
 export function decide(
   states: Requirements,
   observations: readonly Code[],

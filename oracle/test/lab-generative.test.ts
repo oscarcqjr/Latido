@@ -8,7 +8,7 @@ import {
 } from "../src/lab/source.ts";
 import { inspect } from "../src/lab/compatibility.ts";
 
-// Referencia discreta de fuerza bruta. Ni alineador ni comparador de producción.
+// Discrete brute-force reference independent of production alignment and comparison.
 function reference({ s, heart, movement }: Source) {
   const n = s.durationSeconds;
   const hr = new Uint8Array(n),
@@ -45,7 +45,7 @@ function reference({ s, heart, movement }: Source) {
     alignmentLoss,
   };
 }
-test("5F 512 escenarios contra referencia por segundo, semilla 510", () => {
+test("5F 512 scenarios against a per-second reference, seed 510", () => {
   let seed = 510;
   const pick = <T>(xs: readonly T[]) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

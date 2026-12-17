@@ -5,7 +5,7 @@ import type {
   WindowSummary,
 } from "./types.ts";
 
-// Parámetro de análisis. No cambia el filtro de 60 s del oráculo.
+// Analysis parameter. The oracle's 60 s filter remains unchanged.
 export const maxBridgeSeconds = 10;
 
 function quantile(sorted: number[], p: number) {
@@ -34,8 +34,8 @@ export function describe(values: readonly number[]): Distribution | null {
   };
 }
 
-// Ventanas semiabiertas excepto el extremo final. Solo se materializan
-// las ventanas con muestras o cobertura. Nunca se recorre un hueco largo.
+// Half-open windows except at the final endpoint. Materialize only windows
+// with samples or coverage. Never iterate over a long gap.
 export function temporal(
   points: readonly Point[],
   windowSeconds: 15 | 30 | 60,

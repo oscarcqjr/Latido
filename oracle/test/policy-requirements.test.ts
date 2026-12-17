@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { motion, interval } from "./movement-fixtures.ts";
 import { report, walk } from "./policy-fixtures.ts";
 const req = (m: unknown) => report(undefined, m).requirements;
-test("5E umbrales inclusivos y un segundo menos", () => {
+test("5E inclusive thresholds and one second below", () => {
   assert.equal(req(walk(16)).joint, "satisfied");
   assert.equal(
     req(motion(...walk(15).intervals, interval(450, 479))).joint,
@@ -23,7 +23,7 @@ test("5E umbrales inclusivos y un segundo menos", () => {
   );
   assert.equal(req(alternating).run, "unsatisfied");
 });
-test("5E sin imputación, cero medido, exterior, conflicto y parcial", () => {
+test("5E no imputation, measured zero, outside data, conflict and partial coverage", () => {
   for (const m of [
     motion(interval(0, 300, 500), interval(300, 600, 500)),
     motion(interval(600, 900, 500)),
@@ -41,7 +41,7 @@ test("5E sin imputación, cero medido, exterior, conflicto y parcial", () => {
     "satisfied",
   );
 });
-test("5E cadencia positiva incluso si la media publicada redondea a cero", () => {
+test("5E positive cadence even when the reported mean rounds to zero", () => {
   const tiny = motion(
     ...Array.from({ length: 10 }, (_, i) => [
       interval(30 * i, 30 * i + 1, null, 1),

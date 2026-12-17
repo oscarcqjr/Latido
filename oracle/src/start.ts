@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createOracle } from "./service.ts";
-if (process.env.NODE_ENV === "production") throw Error("Solo desarrollo local");
+if (process.env.NODE_ENV === "production") throw Error("Local development only");
 const app = createOracle({
   profile: process.env.LATIDO_PROFILE,
   deployer: process.env.LATIDO_DEPLOYER,

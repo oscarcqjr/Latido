@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Única entrada al simulador. Sin muestras externas, identidades ni garantías.
+// Only simulator entry point. No external samples, identities or assurances.
 export const dimensions = {
   modality: z.enum(["walking", "running"]),
   family: z.enum(["watch", "band", "decoded-fit-like"]),
@@ -94,7 +94,7 @@ export function generate(input: Scenario) {
       total = 0;
       events.push({ second: left, kind: "reset" });
     }
-    // Descartar por completo cualquier intervalo que cruce la pausa.
+    // Discard any interval that crosses the pause in its entirety.
     if (pause && left < start + pause.end && right > start + pause.start) {
       frozenGap ??= { start: left, end: right };
       frozenGap.end = right;

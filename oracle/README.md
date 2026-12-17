@@ -1,8 +1,8 @@
-# Oráculo local LATIDO v1
+# LATIDO local oracle v1
 
-Servicio de desarrollo con Node 26, TypeScript nativo, Hono, Zod y saxes.
-Usar exclusivamente sesiones y cuentas sintéticas. Desde la raíz del repositorio,
-con Node 26.14, npm, Python 3.10+, Go y Gno v1.8.1 (gno, gnodev y gnokey en PATH):
+Development service using Node 26, native TypeScript, Hono, Zod and saxes.
+Use synthetic sessions and accounts only. Run from the repository root
+with Node 26.14, npm, Python 3.10+, Go and Gno v1.8.1 (gno, gnodev and gnokey on PATH).
 
 ```sh
 (cd oracle && npm ci --ignore-scripts && npm run check && npm test)
@@ -16,86 +16,88 @@ python3 realm/latido/tests/integration.py
 (cd docs/protocol/check/go && go test -count=1 ./...)
 ```
 
-Si el entorno bloquea los subprocesos del corredor de referencia, ejecutar
-`node --test --test-isolation=none *.test.mjs` desde docs/protocol/check.
-Las pruebas de transporte usan un proceso hijo en 127.0.0.1 y comprueban
-Content-Length, chunked, ambos límites de tamaño, Origin vacío, desconexiones,
-pérdida de respuesta, concurrencia y recuperación. Solo se espera el puerto en
-stdout y nada en stderr. Se revisan las claves de las respuestas y un marcador
-sintético. Esto cubre los errores ejercitados, sin garantizar el comportamiento
-de toda excepción interna posible del adaptador.
+If the environment blocks reference runner subprocesses, run
+`node --test --test-isolation=none *.test.mjs` from `docs/protocol/check`.
+Transport tests use a child process on 127.0.0.1 and check Content-Length,
+chunked transfer, both size limits, empty Origin, disconnects, lost responses,
+concurrency and recovery. Expect only the port on stdout and nothing on stderr.
+Tests inspect response keys and a synthetic marker. Coverage applies to
+the errors exercised. Other internal adapter exceptions may behave differently.
 
-La integración requiere además sockets Unix. Reutiliza el entorno temporal
-de 3F sustituyendo solo la carga del benchmark. Arranca el realm original y un
-servidor en puerto aleatorio. Crea dos desafíos y envía una sesión JSON y otra
-TCX con muestras distintas. Comprueba dos aceptaciones de 81 puntos, una por
-desafío, los cinco atributos exactos de cada ProofAccepted (día UTC obtenido
-del bloque por RPC), reintentos HTTP y rechazo de cada replay en el realm
-con comparación del estado persistente. Total esperado de 162 puntos.
+Integration also requires Unix sockets. It reuses the temporary 3F environment
+and replaces only the benchmark workload. It starts the original realm and
+a server on a random port, creates two challenges and submits one JSON and
+one TCX session with different samples. It checks two acceptances worth 81
+points each, one per challenge, the five exact attributes of each `ProofAccepted`
+(UTC day from the block via RPC), HTTP retries and realm rejection of each
+replay with persistent state comparison. The expected total is 162 points.
 
 ## API
 
-Ejecutar `cd oracle && npm start`. Solo 127.0.0.1:8787. Se rechaza NODE_ENV=production.
-Sin variables de entorno se mantiene dev y gno.land/r/dev/latido.
-Para las demostraciones de red, LATIDO_PROFILE admite onyx o mainnet
-junto con LATIDO_DEPLOYER, una dirección pública Gno con checksum válido.
-El dominio queda fijo al arrancar. Consulta [el procedimiento](../DEPLOY.md).
-La validación del namespace reutiliza docs/protocol/check/lib.mjs.
-Cada arranque genera un par Ed25519 efímero. El administrador del realm
-debe registrar la nueva clave al reiniciar.
+Run `cd oracle && npm start`. The service listens only on 127.0.0.1:8787 and
+rejects `NODE_ENV=production`. Without environment variables it uses `dev`
+and `gno.land/r/dev/latido`. For network demos, `LATIDO_PROFILE` accepts
+`onyx` or `mainnet` together with `LATIDO_DEPLOYER`, a public Gno address
+with a valid checksum. The domain is fixed at startup. See the
+[procedure](../DEPLOY.md). Namespace validation reuses `docs/protocol/check/lib.mjs`.
+Each startup generates an ephemeral Ed25519 key pair. The realm administrator
+must register the new key after restarting.
 
-- GET /v1/pubkey devuelve publicKey en hexadecimal minúsculo (64 caracteres).
-- POST /v1/attest recibe UTF-8 application/json según el
-  [esquema congelado](../docs/protocol/normalized-session.v1.schema.json)
-  o application/xml con cabeceras X-User y X-Challenge-Id.
-  Se comprueba el patrón de dirección v1, sin verificar checksum ni posesión.
-  El realm determina el llamante, el desafío activo y su vigencia.
-- La respuesta incluye chainId, realmPath, challengeId, user, sessionHash,
-  score, expires y signature (128 caracteres hexadecimales). Usar en
-  SubmitProof los argumentos challengeId, sessionHash, score, expires, signature.
-  Se firma el mensaje UTF-8 v1 sin prehash con vencimiento al firmar + 900 s.
-- Errores JSON con error. 400 indica entrada inválida, 403 Origin presente,
-  409 conflicto de identidad o dominio, 413 cuerpo excesivo, 415 tipo o codificación no admitidos,
-  422 filtro incumplido y 503 capacidad agotada. Sin eco de muestras.
+- `GET /v1/pubkey` returns `publicKey` as 64 lowercase hexadecimal characters.
+- `POST /v1/attest` accepts UTF-8 `application/json` following the
+  [frozen schema](../docs/protocol/normalized-session.v1.schema.json)
+  or `application/xml` with `X-User` and `X-Challenge-Id` headers.
+  It checks the v1 address pattern without verifying checksum or ownership.
+  The realm determines the caller and checks challenge activity and expiration.
+- Responses include `chainId`, `realmPath`, `challengeId`, `user`, `sessionHash`,
+  `score`, `expires` and `signature` (128 hexadecimal characters). Pass
+  `challengeId`, `sessionHash`, `score`, `expires` and `signature` to `SubmitProof`.
+  The oracle signs the UTF-8 v1 message without prehashing and sets expiration
+  to signing time plus 900 s.
+- JSON errors use the `error` field. Status 400 indicates invalid input,
+  403 a present Origin header, 409 identity or domain conflict, 413 oversized
+  body, 415 unsupported type or encoding, 422 failed filter and 503 exhausted
+  capacity. Responses never echo samples.
 
-## Perfil TCX
+## TCX profile
 
-Según el [esquema Garmin TCX v2](https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd),
-Creator es opcional y HeartRateBpm puede faltar. Este lector exige una sola
-Activity en Activities, Creator con xsi:type Device_t del espacio TCX y Name
-no vacío, y Time y HeartRateBpm/Value en cada Lap/Track/Trackpoint.
-Usa el orden del archivo, deriva los extremos de las muestras y descarta
-los metadatos ajenos al cálculo. No valida todo el XSD. Rechaza DTD, CDATA,
-instrucciones de procesamiento, profundidad superior a 24, más de 120000
-elementos o más de 32 atributos por elemento. El lector limita profundidad,
-cantidad y longitud local del nombre en opentagstart y cuenta cada atributo
-en attribute. saxes ya ha leído el nombre o atributo individual cuando notifica
-el evento. El límite de bytes sigue siendo necesario. Solo se probaron datos
-sintéticos.
+Under the [Garmin TCX v2 schema](https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd),
+`Creator` is optional and `HeartRateBpm` may be absent. This reader requires
+exactly one `Activity` in `Activities`, a `Creator` with `xsi:type` of `Device_t`
+in the TCX namespace and a nonempty `Name`, plus `Time` and `HeartRateBpm/Value`
+in every `Lap/Track/Trackpoint`. It follows file order, derives endpoints from
+samples and discards metadata unrelated to the calculation. It does not validate
+the entire XSD. It rejects DTDs, CDATA, processing instructions, depth over 24,
+more than 120000 elements or more than 32 attributes per element. The reader
+limits depth, count and local name length at `opentagstart` and counts each
+attribute at `attribute`. By the time saxes emits an event, it has already read
+the individual name or attribute. The byte limit remains necessary. Tests used
+only synthetic data.
 
-TriggerMethod Manual describe una vuelta. TCX carece de un indicador equivalente
-a manualEntry. Internamente se conserva como desconocido (null) y app queda
-vacía. JSON exige el booleano y se rechaza true. Ningún metadato autentica
-un sensor. Se truncan las fracciones TCX en UTC Z y se rechazan duplicados
-o retrocesos. JSON exige segundos enteros UTC Z y coherencia D4.
+A `TriggerMethod` of `Manual` describes a lap. TCX has no equivalent of
+`manualEntry`. The reader preserves this as unknown (`null`) and leaves `app`
+empty. JSON requires the boolean and rejects `true`. Metadata cannot authenticate
+a sensor. The reader truncates TCX fractions in UTC Z and rejects duplicate or
+decreasing times. JSON requires whole UTC Z seconds and D4 consistency.
 
-El campo device debe tener contenido después de trim y un máximo de 200
-puntos de código Unicode bien formados. Algunos controles o caracteres
-invisibles como U+200B satisfacen esta política. No se infiere una identidad
-ni se garantiza texto visible. Las reglas sintácticas de XML y JSON difieren.
+The `device` field must contain text after trimming and at most 200 well-formed
+Unicode code points. Some controls or invisible characters such as U+200B
+satisfy this policy. It establishes neither identity nor visible text.
+XML and JSON syntax rules differ.
 
-Los números JSON se validan con el lexema original que entrega Node 26 al
-reviver de JSON.parse. Se descuentan los ceros finales de la mantisa antes de
-comparar la escala con el exponente. 8.0e1 y 800e-1 representan 80, mientras que
-80.000000000000001 se rechaza aun cuando Number lo redondearía.
+JSON number validation uses the original token provided by Node 26 to the
+`JSON.parse` reviver. It removes trailing mantissa zeros before comparing
+scale with exponent. Both `8.0e1` and `800e-1` represent 80. The parser rejects
+`80.000000000000001` even though `Number` would round it.
 
-## Política provisional
+## Provisional policy
 
-Límite de 2000000 bytes por cuerpo, 2–20000 muestras, BPM entero estructural
-0–300 y aceptado 35–220. Se exige dispositivo no vacío, variación de BPM,
-inicio dentro de las últimas 72 horas y fin hasta el segundo actual inclusive.
-Para D segundos entre extremos, N muestras y G segundos de separación máxima,
-se exige 600 ≤ D ≤ 14400, 60 × (N − 1) ≥ 6 × D y G ≤ 60.
+Bodies are limited to 2000000 bytes and 2–20000 samples. The schema accepts
+integer BPM from 0–300 and admission requires 35–220. A nonempty device,
+varying BPM, a start within the last 72 hours and an end no later than the
+current second are required. For D seconds between endpoints, N samples and
+a maximum gap of G seconds, require 600 ≤ D ≤ 14400, 60 × (N − 1) ≥ 6 × D
+and G ≤ 60.
 
 ```text
 recordQualityScore = 60 + min(20, floor(D / 90))
@@ -103,55 +105,57 @@ recordQualityScore = 60 + min(20, floor(D / 90))
                         + max(0, 10 − floor(G / 6))
 ```
 
-Se firma como score (70–100). El mínimo alcanzable con estos filtros es 72.
-Mide calidad y continuidad del registro. Una sesión sedentaria o fabricada
-puede pasar. No demuestra intensidad, autoría ni ejercicio real.
+The oracle signs this value as `score` (70–100). The lowest attainable value
+under these filters is 72. It measures recording quality and continuity.
+Sedentary or fabricated sessions can pass. It cannot prove intensity,
+authorship or actual exercise.
 
-## Privacidad y confianza
+## Privacy and trust
 
-- C1 incluye extremos y todas las muestras, excluye usuario, desafío y fuente.
-  El realm acepta una sesión exacta una sola vez globalmente. Cambiar un BPM
-  o desplazar los tiempos puede producir otro hash. El hash público permite
-  contrastar una sesión conocida. La dirección, puntuación y desafío son públicos.
-- Hasta 10000 atestaciones vigentes en memoria, indexadas por C1. Solo se
-  conserva la respuesta firmada. Tras validar la estructura y calcular C1, un
-  reintento con mismo usuario, desafío y dominio devuelve la misma respuesta
-  HTTP 200 sin volver a firmar ni extender expires. Se puede recuperar incluso
-  si el inicio acaba de cruzar las 72 horas. Los metadatos de fuente no forman
-  parte de la identidad C1. Otra identidad o dominio recibe 409. El dominio es
-  fijo e inaccesible desde la petición.
-- Al llegar a expires se requiere una evaluación nueva con todos los filtros.
-  La purga revisa las entradas cuando llega el menor vencimiento, tanto antes
-  de consultar como por temporizador cada segundo. Un reloj que retrocede
-  puede prolongar la vigencia observada. La purga no depende del orden de
-  inserción. La liberación de memoria depende del runtime. Una caché llena
-  permite recuperar respuestas activas y devuelve 503 para nuevas emisiones.
-- Cada instancia tiene su propia caché y clave. Un reinicio pierde ambas.
-  La API no comprueba que el cliente controle la dirección. Quien conozca las
-  muestras podría anticipar una solicitud. Solo el realm impone la unicidad
-  persistente y comprueba al reclamante.
-- Sin archivos de sesiones, logs de cuerpos ni exportación de la clave privada.
-  Los objetos quedan disponibles para recolección de basura. JavaScript no
-  garantiza borrado físico inmediato. No habilitar volcados o trazas de cuerpos.
-- Hasta 12 conexiones e inactividad de 15 segundos. No hay autenticación HTTP,
-  cuotas por cliente, custodia de producción ni protección integral contra
-  saturación. No exponer el puerto. Una clave comprometida permitiría firmar
-  puntuaciones inventadas o vencimientos largos que el realm no puede distinguir.
+- C1 includes endpoints and all samples and excludes user, challenge and
+  source. The realm accepts an exact session only once globally. Changing
+  one BPM value or shifting times can produce a different hash. The public
+  hash allows comparison with a known session. Address, score and challenge
+  are public.
+- The in-memory cache holds up to 10000 valid attestations indexed by C1.
+  It stores only signed responses. After structural validation and C1
+  calculation, retries for the same user, challenge and domain return the
+  same HTTP 200 response without signing again or extending `expires`.
+  Retrieval remains possible even if the start has just crossed 72 hours.
+  Source metadata is outside C1 identity. Another identity or domain gets
+  409. The domain is fixed and inaccessible to the request.
+- At `expires`, all filters must run again. When the earliest expiration
+  arrives, cleanup checks entries both before lookup and on a one-second
+  timer. Clock rollback can extend observed validity. Cleanup is independent
+  of insertion order. Memory release depends on the runtime. A full cache
+  still allows retrieval of active responses and returns 503 for new issuance.
+- Each instance has its own cache and key. Restarting loses both. The API
+  does not verify client control of an address. Anyone who knows the samples
+  could submit a request first. Only the realm enforces persistent uniqueness
+  and verifies the claimant.
+- The service writes no session files or body logs and never exports the
+  private key. Objects become eligible for garbage collection. JavaScript
+  cannot guarantee immediate physical erasure. Never enable dumps or body traces.
+- The service allows up to 12 connections and 15 seconds of inactivity.
+  It lacks HTTP authentication, per-client quotas, production key custody
+  and comprehensive overload protection. Never expose the port. A compromised
+  key could sign fabricated scores or long expirations that the realm cannot
+  distinguish from legitimate ones.
 
-## Medición local reproducible
+## Reproducible local measurements
 
-Desde oracle ejecutar `node test/benchmark.ts` con Node 26.14.0. El programa
-emite seis objetos JSON con 20 peticiones secuenciales por lote y una pausa
-de 2 ms entre ellas. Usa Hono en memoria, sin sockets ni Gno. Prepara cuerpos
-sintéticos con un segundo entre muestras. Cada éxito usa un hash distinto y
-firma. Los rechazos tardíos usan un último BPM de 221 o demasiados atributos
-en Creator. El TCX válido grande ocupa 1498044 bytes.
+From `oracle`, run `node test/benchmark.ts` with Node 26.14.0. The program
+emits six JSON objects with 20 sequential requests per batch and a 2 ms pause
+between requests. It uses Hono in memory without sockets or Gno. It prepares
+synthetic bodies with one second between samples. Each success uses a distinct
+hash and signs it. Late rejections use a final BPM of 221 or too many attributes
+in `Creator`. The large valid TCX body occupies 1498044 bytes.
 
-Resultados de una ejecución local. Las latencias y el retardo del bucle son
-milisegundos. CPU suma usuario y sistema por lote en ms. RSS y heap son los
-máximos observados en MiB tras cada solicitud, en un mismo proceso.
+These results come from one local run. Latencies and event loop delays are
+in milliseconds. CPU sums user and system time per batch in ms. RSS and heap
+are the highest values observed in MiB after requests in a single process.
 
-| Formato | Muestras | Rechazos | p50 | p95 | CPU | RSS | Heap | Retardo p95 | Retardo máx. |
+| Format | Samples | Rejections | p50 | p95 | CPU | RSS | Heap | Delay p95 | Max delay |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | JSON | 601 | 0 | 2.70 | 7.99 | 133.15 | 109.93 | 23.78 | 7.84 | 24.08 |
 | JSON | 14401 | 0 | 44.46 | 56.51 | 1207.21 | 209.89 | 90.98 | 57.11 | 77.79 |
@@ -160,9 +164,8 @@ máximos observados en MiB tras cada solicitud, en un mismo proceso.
 | TCX | 14401 | 0 | 128.91 | 135.99 | 2994.99 | 307.64 | 115.89 | 136.05 | 155.06 |
 | TCX | 14401 | 20 | 104.18 | 149.74 | 2606.03 | 354.76 | 169.35 | 147.98 | 151.91 |
 
-Los números incluyen el efecto de los lotes anteriores, los cuerpos preparados
-y la recolección de basura. No miden máximos instantáneos ni el coste aislado
-por solicitud. La muestra es pequeña y no determina un techo de carga. El
-procesamiento síncrono de TCX grande puede retrasar otras solicitudes. El
-servicio no fija cuotas de CPU o memoria ni un plazo absoluto de recepción.
-Mantenerlo en desarrollo local.
+The numbers reflect previous batches, prepared bodies and garbage collection.
+They exclude instantaneous peaks and cannot isolate per-request cost. The
+sample is small and establishes no load ceiling. Synchronous processing of
+large TCX bodies can delay other requests. The service sets no CPU or memory
+quotas or absolute receive deadline. Keep it in local development.

@@ -71,8 +71,8 @@ def test_import(tmp):
                             cwd=target, timeout=60, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     assert result.returncode == 0 and "PASS: TestFrozenImport" in result.stdout, result.stdout
-    print("Pruebas en orden alfabético e inverso:", len(tests), flush=True)
-    print("Firmas válidas desde el JSON congelado:", len(cases), flush=True)
+    print("Tests in alphabetical and reverse order:", len(tests), flush=True)
+    print("Valid signatures from frozen JSON:", len(cases), flush=True)
 
 
 class DayChanged(Exception):
@@ -354,7 +354,7 @@ def integration(tmp, instrumented, sizes=None):
                             "score": str(score), "day": str(timestamp(out) // 86400)}
                 assert len(attrs) == len(expected)
                 assert {a["key"]: a["value"] for a in attrs} == expected
-                print("ProofAccepted verificado. Gas", re.search(r"GAS USED:\s+(\d+)", out)[1])
+                print("ProofAccepted verified. Gas", re.search(r"GAS USED:\s+(\d+)", out)[1])
 
                 return int(expected["day"])
 
@@ -417,13 +417,13 @@ def integration(tmp, instrumented, sizes=None):
         assert query(f'HistoryOf("{owner}", 0, 1)[0].SessionHash')["V"]["value"] == c
         lookup("Proof", "d"*64)
         home_page = render("")
-        assert "3 pruebas aceptadas" in home_page and "/r/dev/latido:proof/"+a in home_page
-        assert "Vencido" in render("challenge/expired"+suffix)
+        assert "Accepted proofs: 3" in home_page and "/r/dev/latido:proof/"+a in home_page
+        assert "Expired" in render("challenge/expired"+suffix)
         assert "Race&#124;One" in render("challenge/race")
-        assert "170 puntos" in render("user/"+other)
+        assert "170 points" in render("user/"+other)
         assert a in render("proof/"+a)
-        assert "Página no encontrada" in render("proof/invalid")
-        assert "Página no encontrada" in render("challenge/<bad>")
+        assert "Page not found" in render("proof/invalid")
+        assert "Page not found" in render("challenge/<bad>")
 
     def exercise():
         assert query("admin")["V"]["value"] == owner
@@ -469,7 +469,7 @@ def integration(tmp, instrumented, sizes=None):
             if check_boundary(str(attempt)):
                 break
         else:
-            raise AssertionError("No se obtuvo el bloque exacto de expiración")
+            raise AssertionError("No block matched the exact expiration time")
         assert challenge("race") == first and challenge("other") == second
         proof_cases(str(attempt))
 
@@ -491,10 +491,10 @@ def integration(tmp, instrumented, sizes=None):
         out = call("SetChallengeActive", edge, "true", failure="challenge expired")
         actual = timestamp(out)
         if actual > deadline:
-            print("Bloque tardío", actual, "objetivo", deadline, flush=True)
+            print("Late block", actual, "target", deadline, flush=True)
             return False
         assert actual == deadline
-        print("Expiración exacta verificada en el bloque:", deadline, flush=True)
+        print("Exact expiration verified at block:", deadline, flush=True)
         time.sleep(max(0, deadline+1 - time.time()))
         call("SetChallengeActive", edge, "false")
         out = call("SetChallengeActive", edge, "true", failure="challenge expired")
@@ -538,24 +538,24 @@ if __name__ == "__main__":
         raise RuntimeError("Python assertions must be enabled")
     for command in ("gno", "gnodev", "gnokey", "node"):
         if not shutil.which(command):
-            raise RuntimeError(f"Falta {command} en PATH")
+            raise RuntimeError(f"Missing {command} in PATH")
     version = subprocess.check_output(["gno", "version"], text=True).strip()
     if version != "gno version: v1.8.1":
-        raise RuntimeError(f"Se requiere Gno v1.8.1. Versión detectada: {version}")
+        raise RuntimeError(f"Gno v1.8.1 required. Detected version: {version}")
     parser = argparse.ArgumentParser()
     parser.add_argument("--benchmark", nargs="+", type=int, metavar="N",
-                        help="Medir el estado tras N aceptaciones, en orden creciente")
+                        help="Measure state after N accepted proofs in ascending order")
     sizes = parser.parse_args().benchmark
     if sizes:
         if sizes[0] < 1 or sizes != sorted(set(sizes)):
-            parser.error("Los tamaños deben ser positivos y estrictamente crecientes")
+            parser.error("Sizes must be positive and strictly increasing")
         with tempfile.TemporaryDirectory() as directory:
             integration(Path(directory), False, sizes)
         raise SystemExit(0)
     with tempfile.TemporaryDirectory() as directory:
         test_import(Path(directory))
     for instrumented in (False, True):
-        print("Realm instrumentado" if instrumented else "Realm original", flush=True)
+        print("Instrumented realm" if instrumented else "Original realm", flush=True)
         for attempt in range(2):
             try:
                 with tempfile.TemporaryDirectory() as directory:
@@ -564,4 +564,4 @@ if __name__ == "__main__":
             except DayChanged as boundary:
                 if attempt:
                     raise
-                print("Cambio de día UTC confirmado, se repite en un nodo limpio", boundary)
+                print("UTC day change confirmed, retrying on a fresh node", boundary)

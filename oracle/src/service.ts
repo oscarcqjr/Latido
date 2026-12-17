@@ -35,7 +35,7 @@ async function read(req: Request) {
     reader.releaseLock();
   }
 }
-// JSON.parse conserva solo la última clave repetida. Detectarlas antes de validar.
+// JSON.parse keeps only the last duplicate key. Detect duplicates before validation.
 export function parseJson(text: string) {
   const stack: Set<string>[] = [];
   let tokens = 0;
@@ -60,8 +60,8 @@ export function parseJson(text: string) {
       }
     } else if (ch === "," && ++tokens > 41000) reject("invalid_json");
   }
-  // Node 26 conserva el lexema original en context.source. Un decimal
-  // representa un entero si el desplazamiento cubre las cifras no nulas.
+  // Node 26 preserves the original token in context.source. A decimal
+  // represents an integer if the shift covers all nonzero digits.
   return JSON.parse(
     text,
     (_key: string, value: unknown, context?: { source?: string }) => {
@@ -136,7 +136,7 @@ export function createOracle({
       return c.json({ error }, error === "too_large" ? 413 : 400);
     }
     const sessionHash = computeSessionHash(s);
-    // Sin await entre consulta, firma y alta en esta instancia.
+    // No await between lookup, signing and insertion in this instance.
     purge();
     const existing = signed.get(sessionHash);
     if (existing) {

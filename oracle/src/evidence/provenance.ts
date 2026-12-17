@@ -10,8 +10,8 @@ export type ProvenanceAssessment = Guarantees & {
   readonly level: "P0" | "P1" | "P2" | "P3" | "P4";
 };
 
-// Clasifica supuestos de verificación para pruebas internas. No verifica
-// certificados, proveedores ni identidad y no recibe objetos de importación.
+// Classify hypothetical verification results for internal tests. This function
+// never verifies certificates, providers or identity and takes no import objects.
 export function classifyGuarantees(g: Guarantees): ProvenanceAssessment {
   let level: ProvenanceAssessment["level"] = "P0";
   if (g.deliveryOrigin === "verified" && !Object.values(g).includes("failed")) {

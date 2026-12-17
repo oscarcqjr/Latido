@@ -3,7 +3,7 @@ import { setImmediate as yieldLoop } from "node:timers/promises";
 import { analyze } from "../src/evidence/engine.ts";
 import { session, iso } from "./fixtures.ts";
 
-// Mide únicamente analyze con entrada preparada. No se imprimen diagnósticos.
+// Measure only analyze on prepared input. Do not print diagnostics.
 const repeats = 20;
 const round = (n: number) => Math.round(n * 100) / 100;
 for (const size of [601, 14401, 20000]) {

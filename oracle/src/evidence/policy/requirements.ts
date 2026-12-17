@@ -6,8 +6,8 @@ import type { Code } from "./reasons.ts";
 type Analysis = ReturnType<typeof analyzeMultimodal>;
 const state = (pass: boolean) => (pass ? "satisfied" : "unsatisfied");
 
-// Recorrido exclusivo de importaciones. Ni siquiera un informe con nivel
-// inyectado puede elevar la confianza en este recorrido.
+// Imports only. Even an injected report level cannot raise
+// trust on this path.
 export function requirements(
   a: Analysis,
   motion: MovementSeries | null,
@@ -84,8 +84,8 @@ export function requirements(
       r = w.reportedCadenceMilliSpm !== null;
     if (!d && !r) continue;
     pairs++;
-    // El promedio redondeado de 5D puede ocultar una declaración positiva.
-    // Solo se consulta la fuente si cubre la ventana con intervalos íntegros.
+    // The rounded 5D average can hide a positive reading.
+    // Consult the source only when whole intervals cover the window.
     let moving = (w.steps ?? 0) > 0;
     if (r) {
       const left = start + offset;

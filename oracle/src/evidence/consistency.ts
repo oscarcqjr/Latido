@@ -27,8 +27,8 @@ function trend(pairs: Pair[], field: "derived" | "reported", width: number) {
   return transitions ? { transitions, together, opposite, stable } : null;
 }
 
-// Se observa la mediana cardíaca en [inicio + L, fin + L).
-// La muestra extrema final de la sesión se incluye como en 5B.
+// Observe median heart rate over [start + L, end + L).
+// Include the final session sample as in 5B.
 function compare(points: readonly Point[], alignment: Alignment) {
   const {
     windowSeconds: width,
@@ -57,7 +57,7 @@ function compare(points: readonly Point[], alignment: Alignment) {
     )
       values.push(points[cursor++].bpm);
     if (values.length < 2) continue;
-    // Como máximo 61 muestras por ventana tras validar UTC estricto.
+    // Strict UTC validation limits each window to 61 samples.
     values.sort((a, b) => a - b);
     const bpm =
       (values[Math.floor((values.length - 1) / 2)] +

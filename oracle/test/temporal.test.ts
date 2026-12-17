@@ -5,7 +5,7 @@ import { iso, session } from "./fixtures.ts";
 import { computeSessionHash, parseSession } from "../src/session.ts";
 const series = (seconds: number[]) =>
   seconds.map((t, i) => ({ t: iso(t), bpm: 70 + i }));
-test("5B: ventanas, extremos, cuantiles y cambios", () => {
+test("5B: windows, endpoints, quantiles and changes", () => {
   const r = analyze(series([0, 10, 20, 30, 40, 50, 60]));
   assert.ok(r.available);
   assert.deepEqual(r.time.bpm, {
@@ -27,7 +27,7 @@ test("5B: ventanas, extremos, cuantiles y cambios", () => {
   );
   assert.equal(r.time.coveredSeconds, 60);
 });
-test("5B: huecos, cruce de ventana y final parcial", () => {
+test("5B: gaps, window crossings and partial final window", () => {
   const r = analyze(series([0, 8, 17, 25, 34, 101, 105]));
   assert.ok(r.available);
   assert.deepEqual(
@@ -47,7 +47,7 @@ test("5B: huecos, cruce de ventana y final parcial", () => {
   assert.equal(r.time.gaps, 1);
   assert.ok(r.time.windows.every((w) => w.medianChangeBpm === null));
 });
-test("5B: desconocido frente a contradicción y límites estructurales", () => {
+test("5B: unknown versus contradiction and structural limits", () => {
   for (const s of [[], series([1])])
     assert.equal(analyze(s).findings[0].kind, "uncertainty");
   for (const bpm of [NaN, Infinity, -1, 301, 1.1])
@@ -70,7 +70,7 @@ test("5B: desconocido frente a contradicción y límites estructurales", () => {
   assert.equal(r.time.coveredSeconds, 0);
   assert.equal(r.time.windows.length, 2);
 });
-test("5B: determinismo, entrada congelada, C1 y conservación hasta 20000 muestras", () => {
+test("5B: determinism, frozen input, C1 and conservation up to 20000 samples", () => {
   const s = parseSession(session(19999, 1));
   const hash = computeSessionHash(s);
   s.samples.forEach((p) => Object.freeze(p));

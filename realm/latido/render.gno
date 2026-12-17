@@ -29,12 +29,12 @@ func displayName(name string) string {
 
 func status(c Challenge) string {
 	if c.Expires <= blockTime() {
-		return "Vencido"
+		return "Expired"
 	}
 	if !c.Active {
-		return "Inactivo"
+		return "Inactive"
 	}
-	return "Activo"
+	return "Active"
 }
 
 func Render(cur realm, path string) string {
@@ -42,10 +42,10 @@ func Render(cur realm, path string) string {
 }
 
 func render(base, path string) string {
-	const missing = "# LATIDO\n\nPágina no encontrada."
+	const missing = "# LATIDO\n\nPage not found."
 	if path == "" {
 		var out strings.Builder
-		out.WriteString("# LATIDO\n\n" + strconv.Itoa(ProofCount()) + " pruebas aceptadas · " + strconv.Itoa(ChallengeCount()) + " desafíos\n\n## Desafíos\n\n")
+		out.WriteString("# LATIDO\n\nAccepted proofs: " + strconv.Itoa(ProofCount()) + " · Challenges: " + strconv.Itoa(ChallengeCount()) + "\n\n## Challenges\n\n")
 		for _, c := range Challenges(0, 10) {
 			out.WriteString("- [" + c.ID + "](" + base + "challenge/" + c.ID + ") · " + displayName(c.Name) + " · " + status(c) + "\n")
 		}
@@ -53,7 +53,7 @@ func render(base, path string) string {
 		if offset < 0 {
 			offset = 0
 		}
-		out.WriteString("\n## Últimas pruebas\n\n" + proofLinks(base, History(offset, 10)))
+		out.WriteString("\n## Recent proofs\n\n" + proofLinks(base, History(offset, 10)))
 		return out.String()
 	}
 	parts := strings.SplitN(path, "/", 2)
@@ -65,7 +65,7 @@ func render(base, path string) string {
 	case "challenge":
 		if validID(id) {
 			if c, ok := ChallengeByID(id); ok {
-				return "# Desafío " + id + "\n\n" + displayName(c.Name) + "\n\n" + status(c) + " · Vence en " + strconv.FormatInt(c.Expires, 10) + " (Unix UTC)"
+				return "# Challenge " + id + "\n\n" + displayName(c.Name) + "\n\n" + status(c) + " · Expires at " + strconv.FormatInt(c.Expires, 10) + " (Unix UTC)"
 			}
 		}
 	case "user":
@@ -74,12 +74,12 @@ func render(base, path string) string {
 			if offset < 0 {
 				offset = 0
 			}
-			return "# Cuenta " + id + "\n\n" + strconv.FormatInt(PointsOf(id), 10) + " puntos · Racha de " + strconv.Itoa(StreakOf(id)) + " días · " + strconv.Itoa(ProofCountOf(id)) + " pruebas\n\n" + proofLinks(base, HistoryOf(id, offset, 10))
+			return "# Account " + id + "\n\n" + strconv.FormatInt(PointsOf(id), 10) + " points · " + strconv.Itoa(StreakOf(id)) + "-day streak · Proofs: " + strconv.Itoa(ProofCountOf(id)) + "\n\n" + proofLinks(base, HistoryOf(id, offset, 10))
 		}
 	case "proof":
 		if validHash(id) {
 			if p, ok := ProofByHash(id); ok {
-				return "# Prueba " + strconv.Itoa(p.Number) + "\n\n" + p.SessionHash + "\n\n[" + p.User + "](" + base + "user/" + p.User + ") · [" + p.ChallengeID + "](" + base + "challenge/" + p.ChallengeID + ")\n\n" + strconv.Itoa(p.Score) + " puntos · " + time.Unix(p.Day*86400, 0).UTC().Format("2006-01-02") + " UTC"
+				return "# Proof " + strconv.Itoa(p.Number) + "\n\n" + p.SessionHash + "\n\n[" + p.User + "](" + base + "user/" + p.User + ") · [" + p.ChallengeID + "](" + base + "challenge/" + p.ChallengeID + ")\n\n" + strconv.Itoa(p.Score) + " points · " + time.Unix(p.Day*86400, 0).UTC().Format("2006-01-02") + " UTC"
 			}
 		}
 	}
@@ -89,7 +89,7 @@ func render(base, path string) string {
 func proofLinks(base string, page []Proof) string {
 	var out strings.Builder
 	for _, p := range page {
-		out.WriteString("- [Prueba " + strconv.Itoa(p.Number) + "](" + base + "proof/" + p.SessionHash + ") · " + p.ChallengeID + " · " + strconv.Itoa(p.Score) + " puntos\n")
+		out.WriteString("- [Proof " + strconv.Itoa(p.Number) + "](" + base + "proof/" + p.SessionHash + ") · " + p.ChallengeID + " · " + strconv.Itoa(p.Score) + " points\n")
 	}
 	return out.String()
 }

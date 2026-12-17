@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { createOracle } from "../src/service.ts";
 import { session, xml, user, now } from "./fixtures.ts";
 
-// Lotes fijos, cuerpos sintéticos preparados antes de medir. Cada éxito firma un hash distinto.
+// Fixed batches with synthetic bodies prepared before timing. Each success signs a distinct hash.
 const repeats = 20;
 const round = (x: number) => Math.round(x * 100) / 100;
 const mib = (n: number) => round(n / 1048576);

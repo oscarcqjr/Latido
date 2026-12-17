@@ -1,86 +1,85 @@
-# Política experimental de evidencia 5E
+# Experimental evidence policy 5E
 
-`latido-evidence-policy/0.1.0` interpreta indicadores de análisis v1 en memoria.
-Solo se utiliza en investigación local con datos sintéticos. Ningún informe
-autoriza una firma, puntúa a una persona o demuestra actividad física.
+`latido-evidence-policy/0.1.0` interprets v1 analysis indicators in memory.
+Use it only for local research with synthetic data. Reports never authorize
+signatures, score people or prove physical activity.
 
-## Entrada y frontera de confianza
+## Inputs and trust boundary
 
-La única entrada de integración es `evaluateEvidence(input, movement, nowSeconds, format)`.
-Recibe un objeto normalizado por los parsers v1, movimiento 5D opcional
-(objeto, texto o bytes), reloj Unix entero en segundos y formato interno
-`json` por defecto o `tcx` para el resultado del parser TCX. Usar objetos de
-datos estables sin getters ni proxies. El adaptador controla formato y reloj.
-No sustituye el control de transporte ni la validación de tokens numéricos
-originales. No exponer como ruta HTTP.
+The only integration entry point is `evaluateEvidence(input, movement, nowSeconds, format)`.
+It accepts an object normalized by the v1 parsers, optional 5D movement data
+(object, text or bytes), an integer Unix clock in seconds and an internal
+format of `json` by default or `tcx` for TCX parser output. Use stable data
+objects without getters or proxies. The adapter controls format and clock.
+Transport checks and validation of original numeric tokens remain necessary.
+Never expose this function as an HTTP route.
 
-Se aplican `parseSession` y `evaluate` sin copiar sus filtros. Se conserva
-el primer rechazo de admisibilidad y se comprueba además la estructura de
-movimiento. Ante rechazo se omite el análisis posterior y los requisitos
-no evaluados quedan desconocidos. La calidad del registro no suma confianza.
-Para entradas admisibles se reutiliza `analyzeMultimodal`. La doble validación
-de movimiento permite consultar intervalos exactos sin cambiar el contrato
-de 5D. No se guarda el informe multimodal.
+The policy calls `parseSession` and `evaluate` directly to reuse their filters.
+It retains the first admission rejection and also checks movement structure.
+Rejection skips further analysis and leaves unevaluated requirements unknown.
+Recording quality adds no trust. Admissible inputs go through `analyzeMultimodal`.
+Validating movement twice allows exact interval lookups without changing the
+5D contract. The multimodal report is discarded.
 
-## Resultado y precedencia
+## Results and precedence
 
-`ok: false` devuelve solo invalid_clock o analysis_failed, sin decisión.
-`ok: true` incluye PolicyReportV1 con versión de informe, análisis y política,
-modo experimental, resultado, requisitos, motivo principal y motivos de
-catálogo con categoría, efecto, referencias y explicación. Sin datos de
-entrada, tiempos, identificadores, hashes ni recuentos individuales.
-El catálogo fija el orden y elimina duplicados. Los motivos pueden revelar
-características cualitativas del registro. Mantenerlos internos y efímeros.
+`ok: false` returns only `invalid_clock` or `analysis_failed` without a decision.
+`ok: true` includes a `PolicyReportV1` with report, analysis and policy versions,
+experimental mode, result, requirements, primary reason and catalog reasons
+with category, effect, references and explanation. It excludes inputs, times,
+identifiers, hashes and individual counts. The catalog fixes the order and
+removes duplicates. Reasons can reveal qualitative characteristics of the
+recording. Keep them internal and ephemeral.
 
-1. **rejected** ante estructura incompatible, verificación obligatoria fallida,
-   vínculo contradicho o rechazo vigente de admisibilidad. Indica una regla
-   incumplida sin atribuir intención.
-2. **insufficient_evidence** ante cualquier requisito unsatisfied o unknown,
-   o un bloqueo explícito. Las advertencias aisladas no bloquean.
-3. **sufficient_evidence** requiere todos los requisitos satisfied y ningún
-   bloqueo ni rechazo. Solo se alcanza en el laboratorio con supuestos simulados.
+1. **rejected** applies to incompatible structure, failed mandatory verification,
+   contradicted binding or rejection under current admission rules. A rule
+   violation implies nothing about intent.
+2. **insufficient_evidence** applies when any requirement is `unsatisfied` or
+   `unknown` or an explicit block exists. Warnings alone do not block.
+3. **sufficient_evidence** requires every requirement to be `satisfied` with
+   no blocks or rejections. Only simulated lab assumptions can reach this state.
 
-Las dos fuentes importadas son P0. Una ausente queda desconocida.
-Ni la coincidencia de señales ni los metadatos elevan la procedencia.
-Se exigiría P4 individual según 5D (origen, integridad, frescura y vinculación
-a sesión) más verificación independiente de captura común. Dos vinculaciones
-individuales no establecen esa relación. No hay verificador real. El reductor
-`decide` opera sobre estados internos abstractos y no es un verificador ni
-una frontera de autorización. Solo las pruebas traducen garantías hipotéticas
-a estados superiores. No aceptar estados ni informes suministrados por clientes.
+Both imported sources are P0. A missing source remains unknown.
+Matching signals and metadata cannot raise provenance. Each signal would need
+individual P4 under 5D (origin, integrity, freshness and session binding) plus
+independent verification of shared capture. Two individual bindings cannot
+establish that relationship. No real verifier exists. The `decide` reducer
+operates on abstract internal states and provides neither verification nor
+authorization. Only tests map hypothetical assurances to higher states.
+Never accept client-supplied states or reports.
 
-## Indicadores
+## Indicators
 
-- Ventanas de 30 s desde el inicio, desfase cero. Los retardos secundarios
-  son descriptivos. Cobertura conjunta ≥80 % del tiempo completo, incluso
-  observaciones de cero. No se imputa cobertura cardíaca en huecos >10 s.
-- Al menos 12 ventanas completas con cobertura conjunta íntegra, sin conflicto,
-  dos o más muestras y cadencia derivada o declarada disponible. Al menos
-  seis transiciones contiguas en el mismo canal, sin sumar ambos canales.
-- Ventanas comparables positivas por al menos 50 % de la duración total.
-  Basta algún paso o cadencia declarada positiva en un canal completo.
-  Se comprueba antes del redondeo. Es duración de ventanas con evidencia,
-  no tiempo activo. Un solo paso puede marcar una ventana. Sin prorrateo,
-  sin totales exteriores ni extrapolación de la última ventana parcial.
-  Las comparaciones porcentuales usan productos enteros exactos.
-- La periodicidad exacta detectada por 5C bloquea experimentalmente.
-  Mesetas parciales, cambios atípicos, huecos y conflictos locales son avisos.
-  Cuantización, pausas, sensores lentos y agregación pueden producirlos.
-  Las señales inventadas conjuntamente pueden cumplir todos los criterios
-  temporales. No existe validación científica de los umbrales.
+- Use 30 s windows from the start at zero lag. Secondary lags are descriptive.
+  Joint coverage must reach at least 80% of the full duration, including
+  observed zeros. Gaps over 10 s have no imputed heart rate coverage.
+- Require at least 12 full windows with complete joint coverage, no conflict,
+  at least two samples and available derived or reported cadence. Require six
+  or more contiguous transitions in one channel without combining channels.
+- Positive comparable windows must cover at least 50% of total duration.
+  Any step or positive reported cadence in a complete channel suffices.
+  Check before rounding. This measures the duration of windows containing
+  evidence. A single step can mark a whole window, so the result cannot
+  measure active time. Never prorate, include outside totals or extrapolate
+  the final partial window. Percentage comparisons use exact integer products.
+- Exact periodicity detected by 5C blocks sufficiency experimentally.
+  Partial plateaus, unusual changes, gaps and local conflicts trigger warnings.
+  Quantization, pauses, slow sensors and aggregation can cause these patterns.
+  Jointly fabricated signals can meet every temporal criterion.
+  The thresholds lack scientific validation.
 
-## Transición pendiente
+## Pending transition
 
-C1 y el mensaje firmado v1 no vinculan movimiento, procedencia ni versión
-de política. La caché actual sigue con ORA-05. La simulación de pruebas usa
-etiquetas ficticias para separar identidad de evaluación, evidencia, dominio,
-perfil, versión y época de clave. No implementa huellas ni revocación.
-Invalidar una entrada no invalida una firma entregada. Una futura activación
-necesitaría una única puerta de emisión, retirar rutas antiguas y peticiones
-en curso, conservar el bloqueo por C1 y coordinar rotación de clave o esperar
-la expiración comprobada en cadena. O1–O11 siguen pendientes.
+C1 and the v1 signed message do not bind movement, provenance or policy
+version. The current cache still follows ORA-05. The test simulation uses
+fictional labels to distinguish evaluation identity, evidence, domain,
+profile, version and key epoch. It implements neither fingerprints nor
+revocation. Invalidating an entry leaves delivered signatures valid.
+Future activation would require one issuance gate, retirement of old routes
+and in-flight requests, continued blocking by C1 and coordinated key rotation
+or waiting for verified on-chain expiration. O1–O11 remain pending.
 
-## Reproducción desde oracle/
+## Reproduce from the oracle directory
 
 ```sh
 npm run check
@@ -89,11 +88,11 @@ node --permission --allow-fs-read='*' --test --test-isolation=none test/policy-*
 node test/policy-benchmark.ts
 ```
 
-El benchmark usa objetos sintéticos, cinco calentamientos y 40 mediciones
-por etapa. Imprime tamaño, etapa y p50/p95 en ms por rango más próximo.
-Base mide 5D, pure mide requisitos y decisión con análisis e intervalos ya
-preparados, full incluye validación y admisibilidad sin transporte. El coste
-adicional incluye validaciones repetidas. El recorrido de requisitos es
-lineal en ventanas e intervalos. A 20 000 muestras separadas por un segundo
-full rechaza por duración antes de 5D. El máximo admisible a 1 Hz es 14 401
-muestras con 14 400 intervalos. No extrapolar a tráfico concurrente.
+The benchmark uses synthetic objects, five warmups and 40 measurements per
+stage. It prints size, stage and nearest-rank p50/p95 in ms. Base measures
+5D. Pure measures requirements and decision with prepared analysis and
+intervals. Full includes validation and admission without transport. Added
+cost includes repeated validation. Requirement processing is linear in
+windows and intervals. At 20000 samples one second apart, full rejects
+on duration before 5D. The admissible maximum at 1 Hz is 14401 samples
+with 14400 intervals. Do not extrapolate to concurrent traffic.

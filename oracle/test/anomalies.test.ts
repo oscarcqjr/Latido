@@ -8,7 +8,7 @@ function report(values: number[], step = 5) {
   assert.ok(result.available);
   return result;
 }
-test("5C: la sesión 80–81 de 4F tiene período 20 s y mantiene sus 81 puntos de calidad", () => {
+test("5C: the 4F session alternating 80–81 has a 20 s period and retains its quality score of 81", () => {
   const s = parseSession(session(600, 10, 10000));
   const r = analyze(s.samples);
   assert.ok(r.available);
@@ -25,7 +25,7 @@ test("5C: la sesión 80–81 de 4F tiene período 20 s y mantiene sus 81 puntos 
   );
   assert.equal(evaluate(s, 10000), 81);
 });
-test("5C: meseta constante, umbral temporal y ausencia de periodicidad variable", () => {
+test("5C: constant plateau, time threshold and absence of variable cycles", () => {
   const r = report(Array(13).fill(80));
   assert.equal(r.patterns.periodic, null);
   assert.equal(r.patterns.plateaus, 1);
@@ -34,7 +34,7 @@ test("5C: meseta constante, umbral temporal y ausencia de periodicidad variable"
   assert.equal(r.findings[0].kind, "uncertainty");
   assert.equal(report(Array(12).fill(80)).patterns.plateaus, 0);
 });
-test("5C: discontinuidades relativas y límites de política separados", () => {
+test("5C: separate relative discontinuities from policy limits", () => {
   const values = Array(31).fill(89);
   values[15] = 160;
   const r = report(values);
@@ -49,7 +49,7 @@ test("5C: discontinuidades relativas y límites de política separados", () => {
   );
   assert.equal(limits.changes.outerFenceBpmPerSecond, null);
 });
-test("5C: ni saltos ni mesetas ni ciclos a través de huecos", () => {
+test("5C: gaps interrupt jumps, plateaus and cycles", () => {
   const r = report(
     Array.from({ length: 40 }, (_, i) => 80 + (i % 2)),
     11,
@@ -63,7 +63,7 @@ test("5C: ni saltos ni mesetas ni ciclos a través de huecos", () => {
   );
   assert.ok(r.findings.every((f) => f.kind === "uncertainty"));
 });
-test("5C: períodos parciales, límites y datos no uniformes", () => {
+test("5C: partial periods, boundaries and irregular data", () => {
   const repeating = (n: number) =>
     Array.from({ length: n }, (_, i) => 80 + (i % 3));
   assert.equal(report(repeating(11)).patterns.periodic, null);
@@ -82,7 +82,7 @@ test("5C: períodos parciales, límites y datos no uniformes", () => {
   assert.ok(r.available);
   assert.equal(r.patterns.periodic, null);
 });
-test("5C: semilla fija, conservación e invariancia ante traslación UTC", () => {
+test("5C: fixed seed, conservation and UTC shift invariance", () => {
   let seed = 5;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
   for (let j = 0; j < 100; j++) {
@@ -115,7 +115,7 @@ test("5C: semilla fija, conservación e invariancia ante traslación UTC", () =>
     );
   }
 });
-test("5C: aislamiento del motor respecto a firmas, registros y metadatos", async (t) => {
+test("5C: isolate the engine from signatures, logs and metadata", async (t) => {
   const { default: crypto } = await import("node:crypto");
   const { syncBuiltinESMExports } = await import("node:module");
   const sign = t.mock.method(crypto, "sign");
@@ -146,7 +146,7 @@ test("5C: aislamiento del motor respecto a firmas, registros y metadatos", async
     syncBuiltinESMExports();
   }
 });
-test("5C: comparación independiente de tramos periódicos con búsqueda exhaustiva corta", () => {
+test("5C: compare periodic runs against an independent short exhaustive search", () => {
   for (let period = 2; period <= 8; period++) {
     for (const split of [1, 9, 15, 36, 48]) {
       const values = Array.from({ length: 48 }, (_, i) =>

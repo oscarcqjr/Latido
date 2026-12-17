@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { report, coherent, walk } from "./policy-fixtures.ts";
 import { evaluateEvidence } from "../src/evidence/policy/evaluate.ts";
-test("5E errores técnicos sin informe ni contenido de entrada", () => {
+test("5E technical errors without reports or input content", () => {
   for (const n of [NaN, Infinity, 1.5, Number.MAX_SAFE_INTEGER + 1])
     assert.deepEqual(evaluateEvidence(coherent(), null, n), {
       ok: false,
@@ -19,7 +19,7 @@ test("5E errores técnicos sin informe ni contenido de entrada", () => {
     error: "analysis_failed",
   });
 });
-test("5E salida cerrada, sin mutación ni identificadores", () => {
+test("5E closed output without mutation or identifiers", () => {
   const s = coherent(),
     m = walk();
   s.source.device = "private-marker";
@@ -66,7 +66,7 @@ test("5E salida cerrada, sin mutación ni identificadores", () => {
     "latido-evidence-policy/0.1.0",
   );
 });
-test("5E límites estáticos de dependencias y efectos", () => {
+test("5E static limits on dependencies and effects", () => {
   const dir = new URL("../src/evidence/policy/", import.meta.url);
   for (const file of readdirSync(dir)) {
     const src = readFileSync(new URL(file, dir), "utf8");

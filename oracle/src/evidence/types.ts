@@ -1,4 +1,4 @@
-// Entrada normalizada v1. El motor nunca necesita identidad ni metadatos.
+// Normalized v1 input. The engine needs neither identity nor metadata.
 export type Sample = Readonly<{ t: string; bpm: number }>;
 export type Point = Readonly<{ second: number; bpm: number }>;
 export type Distribution = {

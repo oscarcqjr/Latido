@@ -11,8 +11,8 @@ type Observation = {
   explanation: string;
 };
 
-// Única entrada operativa para material importado. Ningún nivel o garantía
-// se admite como parámetro. Las entradas originales nunca se incluyen en el informe.
+// Only operational entry point for imports. Callers cannot supply a level
+// or assurance. Reports never include the original inputs.
 export function analyzeMultimodal(
   samples: readonly Sample[],
   input: unknown = null,
@@ -35,7 +35,7 @@ export function analyzeMultimodal(
     findings.push({
       kind: "uncertainty",
       code: "movement_missing",
-      explanation: "No se aportó movimiento.",
+      explanation: "No movement data supplied.",
     });
     return absent;
   }
@@ -47,7 +47,7 @@ export function analyzeMultimodal(
     findings.push({
       kind: "contradiction",
       code: e.message,
-      explanation: "Entrada incompatible con el contrato de movimiento.",
+      explanation: "Input does not meet the movement schema.",
     });
     return absent;
   }
@@ -55,17 +55,17 @@ export function analyzeMultimodal(
   findings.push({
     kind: "uncertainty",
     code: "movement_source_unverified",
-    explanation: "El origen de los registros importados no se ha verificado.",
+    explanation: "The origin of the imported recordings has not been verified.",
   });
   if (movement.seconds.conflicting)
     findings.push({
       kind: "anomaly",
       code: "movement_cadence_mismatch",
       explanation:
-        "Pasos y cadencia difieren sobre la presencia de movimiento. Revisar la agregación de la fuente.",
+        "Steps and cadence disagree on whether movement occurred. Check how the source aggregates data.",
     });
   if (!cardiac.available) return { ...absent, movement };
-  // analyze ya validó formato, calendario y orden con unix. Evitar una segunda serialización ISO.
+  // analyze already checked format, calendar and order with unix. Avoid serializing ISO twice.
   const points = samples.map((s) => ({
     second: Date.parse(s.t) / 1000,
     bpm: s.bpm,
@@ -75,19 +75,19 @@ export function analyzeMultimodal(
     findings.push({
       kind: "uncertainty",
       code: "movement_no_overlap",
-      explanation: "No hay segundos de cobertura común sin retardo.",
+      explanation: "No shared coverage at zero lag.",
     });
   else if (alignment.unknownMovementSeconds)
     findings.push({
       kind: "uncertainty",
       code: "movement_gap",
-      explanation: "Faltan intervalos de movimiento durante la sesión.",
+      explanation: "Movement intervals are missing during the session.",
     });
   if (movement.maxIntervalSeconds > width)
     findings.push({
       kind: "uncertainty",
       code: "movement_resolution_low",
-      explanation: "Hay intervalos más extensos que la ventana de análisis.",
+      explanation: "Some intervals exceed the analysis window.",
     });
   const direct = comparisons[0];
   if (!direct.reported && !direct.derived)
@@ -95,7 +95,7 @@ export function analyzeMultimodal(
       kind: "uncertainty",
       code: "movement_sparse",
       explanation:
-        "Sin transiciones comparables entre ventanas adyacentes sin retardo.",
+        "No comparable transitions between adjacent windows at zero lag.",
     });
   return { ...base, movement, alignment, comparisons };
 }

@@ -19,7 +19,7 @@ const iso = (second: number) =>
 function fail(status: Failure, reason: Change) {
   return { ok: false as const, status, reason };
 }
-// Etapa interna sobre objetos producidos por generate, nunca un decodificador público.
+// Internal processing of objects from generate. This is not a public decoder.
 export function adapt(src: Source) {
   const { s, heart, movement, events } = src;
   if (

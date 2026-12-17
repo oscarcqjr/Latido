@@ -1,4 +1,4 @@
-"""Pruebas del adaptador HTTP real sin nodos ni datos persistentes."""
+"""Test the real HTTP adapter without nodes or persistent data."""
 from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
@@ -49,7 +49,7 @@ def exercise(port):
         finally:
             conn.close()
 
-    # Cuerpo incompleto con cierre de escritura y desconexión total.
+    # Incomplete body with write shutdown and full disconnect.
     prefix = (b"POST /v1/attest HTTP/1.1\r\nHost: 127.0.0.1\r\n"
               b"Content-Type: application/json\r\nContent-Length: "
               + str(len(body)).encode() + b"\r\n\r\n")
@@ -67,7 +67,7 @@ def exercise(port):
     post(body.ljust(2_000_001), 413, True)
     post(b"<bad>" + marker.encode(), 400, extra={"Content-Type": "application/xml"})
 
-    # El primer cliente descarta el cuerpo tras recibir la confirmación.
+    # The first client discards the body after receiving confirmation.
     with socket.create_connection(addr, timeout=4) as sock:
         sock.sendall(prefix + body)
         head = http.client.HTTPResponse(sock)
@@ -87,7 +87,7 @@ def exercise(port):
 
 if __name__ == "__main__":
     if not __debug__:
-        raise RuntimeError("Se requieren aserciones")
+        raise RuntimeError("Assertions must be enabled")
     with subprocess.Popen(["node", "src/start.ts", "--ephemeral"],
                           cwd=Path(__file__).resolve().parents[1],
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as server:
@@ -96,7 +96,7 @@ if __name__ == "__main__":
                 sel.register(server.stdout, selectors.EVENT_READ)
                 assert sel.select(timeout=10)
             line = server.stdout.readline()
-            assert line.strip().isdigit(), "No se pudo iniciar el oráculo local"
+            assert line.strip().isdigit(), "Could not start the local oracle"
             port = int(line)
             exercise(port)
         finally:
@@ -106,5 +106,5 @@ if __name__ == "__main__":
             except subprocess.TimeoutExpired:
                 server.kill()
                 out, err = server.communicate()
-        assert not out and not err, "Salida inesperada del adaptador HTTP"
-        print("OK sockets, límites, abortos, reintentos, concurrencia, privacidad y recuperación")
+        assert not out and not err, "Unexpected HTTP adapter output"
+        print("OK sockets, limits, aborts, retries, concurrency, privacy and recovery")

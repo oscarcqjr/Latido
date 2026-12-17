@@ -30,7 +30,7 @@ function client(clock: () => number, capacity = 2) {
     return { status: res.status, raw, data };
   };
 }
-test("números exactos y origen vacío", async () => {
+test("exact numbers and empty origin", async () => {
   const post = client(() => now);
   const raw = JSON.stringify(session());
   for (const token of [
@@ -59,7 +59,7 @@ test("números exactos y origen vacío", async () => {
   }
   assert.equal(parseJson("0e-99999999"), 0);
 });
-test("respuesta perdida, reintentos simultáneos, identidad, expiración exacta y reinicio", async () => {
+test("lost response, concurrent retries, identity, exact expiration and restart", async () => {
   let t = now;
   const post = client(() => t);
   const s = session();
@@ -81,7 +81,7 @@ test("respuesta perdida, reintentos simultáneos, identidad, expiración exacta 
   t += 900;
   assert.equal((await post({ ...s, user: av.otherValidUser })).status, 200);
 });
-test("recuperación vigente al cruzar 72 h, reevaluación al expirar", async () => {
+test("retrieve valid results across 72 h and reassess at expiry", async () => {
   let t = now;
   const post = client(() => t);
   const s = session(600, 10, now - 259200 + 600);
@@ -92,7 +92,7 @@ test("recuperación vigente al cruzar 72 h, reevaluación al expirar", async () 
   t += 899;
   assert.equal((await post(s)).data.error, "stale");
 });
-test("capacidad y purga independiente del orden de inserción tras retroceso", async () => {
+test("capacity and eviction independent of insertion order after clock rollback", async () => {
   let t = now;
   const post = client(() => t);
   const a = session(600, 10, now - 100),
@@ -111,7 +111,7 @@ test("capacidad y purga independiente del orden de inserción tras retroceso", a
   t += 100;
   assert.equal((await post(b)).status, 200);
 });
-test("TCX, namespaces, entidades, atributos y etiquetas Unicode", () => {
+test("TCX namespaces, entities, attributes and Unicode tags", () => {
   const read = (s: string) => parseTcx(s, user, "demo");
   const base = xml();
   const attrs = (n: number) =>
@@ -149,7 +149,7 @@ test("TCX, namespaces, entidades, atributos y etiquetas Unicode", () => {
       evaluate(parseSession({ ...s, source: { ...s.source, device } }), now),
     );
 });
-test("semilla 4, equivalencia diferencial UTC/TCX/JSON/C1 y score con BigInt", async () => {
+test("seed 4, differential UTC/TCX/JSON/C1 equivalence and BigInt scoring", async () => {
   let state = 4;
   const rand = (limit: number) => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -198,7 +198,7 @@ test("semilla 4, equivalencia diferencial UTC/TCX/JSON/C1 y score con BigInt", a
     assert.throws(() => parseJson("80." + "0".repeat(zeros) + "1"));
   }
 });
-test("contar llamadas reales a Ed25519 durante rechazos, reintentos y renovación", async (t) => {
+test("count actual Ed25519 calls during rejections, retries and renewal", async (t) => {
   const spy = t.mock.method(crypto, "sign");
   syncBuiltinESMExports();
   try {
@@ -228,7 +228,7 @@ test("contar llamadas reales a Ed25519 durante rechazos, reintentos y renovació
     syncBuiltinESMExports();
   }
 });
-test("mutaciones reproducibles de JSON, calendario y TCX frente a referencias independientes", async () => {
+test("reproducible JSON, calendar and TCX mutations against independent references", async () => {
   const post = client(() => now);
   const s = session();
   for (let i = 0; i < 32; i++) {

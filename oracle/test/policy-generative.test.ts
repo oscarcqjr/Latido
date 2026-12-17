@@ -8,7 +8,7 @@ import {
   verified,
 } from "./policy-fixtures.ts";
 import { interval, motion } from "./movement-fixtures.ts";
-test("5E referencia discreta determinista, exterior, confianza y continuidad", () => {
+test("5E deterministic discrete reference, outside data, trust and continuity", () => {
   let seed = 79;
   const next = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
   for (let i = 0; i < 120; i++) {

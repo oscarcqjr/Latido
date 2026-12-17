@@ -6,7 +6,7 @@ import { analyzeMultimodal } from "../src/evidence/multimodal.ts";
 import { interval, motion, maximal } from "./movement-fixtures.ts";
 import { session } from "./fixtures.ts";
 import { computeSessionHash, evaluate, parseSession } from "../src/session.ts";
-test("5D-C: ausencia, falta de intersección y señal cardíaca incompleta", () => {
+test("5D-C: missing data, no overlap and incomplete cardiac signal", () => {
   const samples = session(600, 10, 600).samples;
   const absent = analyzeMultimodal(samples);
   assert.ok(absent.cardiac.available);
@@ -23,7 +23,7 @@ test("5D-C: ausencia, falta de intersección y señal cardíaca incompleta", () 
   assert.equal(missing.alignment, null);
   assert.equal(missing.movement?.observedSteps, 2);
 });
-test("5D-C: determinismo, C1, score e independencia de firma y registros", (t) => {
+test("5D-C: determinism, C1, score and independence from signing and logs", (t) => {
   const s = parseSession(session(600, 10, 600));
   const m = motion(interval(0, 30, 22), interval(30, 60, 25));
   const original = structuredClone(m);
@@ -58,7 +58,7 @@ test("5D-C: determinismo, C1, score e independencia de firma y registros", (t) =
     syncBuiltinESMExports();
   }
 });
-test("5D-C: 20000 muestras y 14400 intervalos sin ventanas ficticias", () => {
+test("5D-C: 20000 samples and 14400 intervals without fictitious windows", () => {
   const r = analyzeMultimodal(session(19999, 1, 19999).samples, maximal(), 15);
   assert.equal(r.alignment?.jointSeconds, 14400);
   assert.equal(r.alignment?.windows.length, 960);
@@ -68,7 +68,7 @@ test("5D-C: 20000 muestras y 14400 intervalos sin ventanas ficticias", () => {
   );
   assert.equal(r.comparisons?.[0].derived?.transitions, 959);
 });
-test("5D-C: traslación conjunta UTC, cambio de modalidad y C1 independiente", () => {
+test("5D-C: joint UTC shift, modality change and independent C1", () => {
   const a = parseSession(session(600, 10, 600));
   const b = session(600, 10, 87000);
   const hash = computeSessionHash(a);

@@ -6,7 +6,7 @@ import { generate, type Scenario } from "./source.ts";
 import { adapt, type Adapted } from "./adapt.ts";
 import { unix } from "../session.ts";
 
-// Solo métricas de resolución. Nunca recalcula una decisión para otra ventana.
+// Resolution metrics only. Never recalculate a decision for another window size.
 export function measure(
   data: Extract<Adapted, { ok: true }>,
   width: WindowSeconds,
@@ -23,8 +23,8 @@ export function measure(
   )
     throw Error("invalid_analysis");
   const origin = unix(session.start);
-  // Atribuir únicamente ventanas enteras con cobertura conjunta completa.
-  // Un intervalo largo tiene precedencia sobre un cruce por desfase.
+  // Count only whole windows with full joint coverage.
+  // A long interval takes precedence over a boundary crossing due to offset.
   const blocked = new Map<number, "aggregation" | "alignment">();
   for (const row of motion.intervals) {
     const start = unix(row.start) - origin,

@@ -1,117 +1,117 @@
-# Laboratorio sintético de adquisición y estadística · 5F-B / 5F-C.1
+# Synthetic acquisition and statistics lab · 5F-B / 5F-C.1
 
-Solo investigación local. No introducir sesiones reales. La frontera del laboratorio
-es una configuración cerrada de simulación. No hay lector de archivos, consentimientos,
-proveedores, persistencia, credenciales, HTTP, firmas ni conexión con el realm.
-Los objetos intermedios de generate y adapt contienen datos sintéticos efímeros.
-Las funciones internas de etapa presuponen objetos del generador, sin getters ni proxies.
-No exponerlas como validadores de datos externos. Usar inspect, study y resolutionStudy
-en herramientas internas. Sus salidas solo contienen categorías y agregados.
+Experimental local research only. Never supply real sessions. The lab accepts
+a closed simulation configuration. It has no file reader, consent handling,
+providers, persistence, credentials, HTTP, signing or realm connection.
+Intermediate objects from `generate` and `adapt` contain ephemeral synthetic data.
+Internal stages assume generator objects without getters or proxies. Never expose
+them as external validators. Use `inspect`, `study` and `resolutionStudy` in
+internal tools. Their outputs contain only categories and aggregates.
 
-## Representaciones
+## Representations
 
-Scenario parte de baseline y admite exclusivamente las siguientes dimensiones.
-Los límites del generador son de laboratorio. Se usan segundos Unix desde cero
-para reproducibilidad. El reloj de admisión corresponde al final de la simulación.
+`Scenario` starts from `baseline` and accepts only the following dimensions.
+Generator limits apply to the lab. Unix seconds start at zero for reproducibility.
+The admission clock corresponds to the end of the simulation.
 
-| Campo           | Semántica                                                                                                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| family          | watch, band o decoded-fit-like. Etiquetas para estratos, sin emulación de modelos reales                                                                                       |
-| modality        | walking o running. 2 o 3 pasos sintéticos por segundo de intervalo, respectivamente                                                                                            |
-| durationSeconds | 600 a 14400, múltiplo de 60                                                                                                                                                    |
-| heart           | one cada segundo, five cada cinco, changes solo ante cambio de valor, constant sin variación o fractional-bpm con media unidad adicional                                       |
-| movement        | increments por intervalo, zero medido, counter acumulado conocido, unknown-counter sin contrato, mean en milésimas de paso/minuto o instant puntual                            |
-| intervalSeconds | 1, 5, 30 o 60. El valor observado se entrega al final del intervalo semiabierto. En instant el valor es puntual en el extremo, sin media conocida                              |
-| shiftSeconds    | Entero de −29 a 29 aplicado al generar el movimiento. No se corrige el reloj para optimizar la correlación                                                                     |
-| fractionalTime  | Añade medio segundo, incompatible sin una regla autorizada                                                                                                                     |
-| overlap         | Segunda fuente coincidente en el primer intervalo                                                                                                                              |
-| pause           | Omite lecturas cardíacas en [240,300) y descarta intervalos completos que toquen el interior de la pausa. El contador simulado permanece congelado en todo el hueco resultante |
-| reset           | Solo contadores. Nueva época con reinicio explícito a cero al inicio del intervalo situado en 360 más el desplazamiento                                                        |
+| Field | Meaning |
+| --- | --- |
+| family | watch, band or decoded-fit-like. Labels define strata without emulating real devices |
+| modality | walking or running, respectively 2 or 3 synthetic steps per second of interval |
+| durationSeconds | 600 to 14400 in multiples of 60 |
+| heart | one every second, five every five seconds, changes only when values change, constant without variation or fractional-bpm with an extra half unit |
+| movement | increments per interval, measured zero, known cumulative counter, unknown-counter without a contract, mean in thousandths of a step per minute or instant for a point reading |
+| intervalSeconds | 1, 5, 30 or 60. Observations arrive at the end of each half-open interval. For instant, only the endpoint value is known |
+| shiftSeconds | Integer from −29 to 29 applied when generating movement. No clock adjustment to optimize correlation |
+| fractionalTime | Adds half a second, incompatible without an authorized rule |
+| overlap | A second source overlaps the first interval |
+| pause | Omits heart rate readings in [240,300) and discards entire intervals touching the interior of the pause. The simulated counter remains frozen throughout the resulting gap |
+| reset | Counters only. A new epoch starts with an explicit reset to zero at the start of the interval at 360 plus the offset |
 
-El generador varía los BPM en escalones de 15 s. La publicación condensada
-omite lecturas repetidas. No se rellenan silencios. En 1 Hz, 14401 muestras
-incluyen los dos extremos. El límite estructural de 20000 muestras de v1 no
-cabe en cuatro horas con timestamps estrictamente crecientes en segundos.
+The generator changes BPM in 15 s steps. Condensed reporting omits repeated
+readings. Gaps remain empty. At 1 Hz, 14401 samples include both endpoints.
+The v1 structural limit of 20000 samples cannot fit into four hours with
+strictly increasing whole-second timestamps.
 
-## Adaptación y compatibilidad
+## Adaptation and compatibility
 
-Se conservan tiempos enteros y se representan en UTC (utc_seconds). La omisión
-por pausa se declara como pause_omission. Solo se restan contadores con origen,
-valor inicial cero, extremos, continuidad y semántica de pausa conocidos
-(counter_deltas). Un cambio de época requiere evento coincidente (explicit_reset).
-Una caída sin evento se considera conflicto. No hay extrapolación, reparto,
-interpolación, redondeo, reconciliación ni conversión de cadencia instantánea.
-El contrato de movimiento conserva null frente a cero. La identidad fija
-sintética solo satisface el esquema local de sesión. Nunca se transmite.
+Integer times remain intact and appear in UTC (`utc_seconds`). The adapter
+marks pause omissions as `pause_omission`. It subtracts counter values only
+with known origin, initial zero, endpoints, continuity and pause semantics
+(`counter_deltas`). An epoch change requires a matching event (`explicit_reset`).
+A decrease without an event is a conflict. The adapter never extrapolates,
+redistributes, interpolates, rounds, reconciles or converts instantaneous cadence.
+Movement distinguishes `null` from zero. A fixed synthetic identity satisfies
+the local session schema and never leaves the lab.
 
-Se aplican parseSession y parseMovement. Para entradas adaptadas se mide con
-analyzeMultimodal y se obtiene por separado el resultado de evaluateEvidence.
-Esto repite análisis y validaciones para preservar la política sin tocarla.
-Todas las fuentes son P0. Un resultado suficiente inesperado o un error técnico
-interrumpe el estudio. Ninguno se contabiliza como resultado negativo.
+The lab applies `parseSession` and `parseMovement`. For adapted inputs it
+measures with `analyzeMultimodal` and separately calls `evaluateEvidence`.
+This repeats analysis and validation to preserve the existing policy.
+All sources are P0. Unexpected sufficiency or technical errors stop the study.
+Neither counts as a negative result.
 
-| Estado                      | Interpretación                                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| structural_conflict         | Solapamiento, contador decreciente sin reinicio o registro estructuralmente inválido              |
-| unauthorized_transformation | Sería necesario cambiar tiempos o BPM fraccionarios                                               |
-| unknown_semantics           | No se acredita la media de intervalo o faltan garantías sobre el contador                         |
-| insufficient_resolution     | Cero ventanas comparables                                                                         |
-| partially_compatible        | Hay ventanas comparables pero falta cobertura conjunta o alguna ventana completa no es comparable |
-| compatible                  | Tiempo conjunto completo y todas las ventanas enteras comparables                                 |
+| Status | Interpretation |
+| --- | --- |
+| structural_conflict | Overlap, decreasing counter without reset or structurally invalid record |
+| unauthorized_transformation | Fractional times or BPM would require changes |
+| unknown_semantics | Unverified interval mean or missing counter assurances |
+| insufficient_resolution | No comparable windows |
+| partially_compatible | Some windows are comparable but joint coverage is incomplete or a full window cannot be compared |
+| compatible | Complete joint coverage and all full windows comparable |
 
-Se informa del primer impedimento de adaptación, empezando por solapamientos,
-fracciones y semántica. Ante fallo de adaptación, métricas y resultado son null.
-La clasificación técnica anterior es descriptiva y no aplica los umbrales de
-aceptación. Una serie constante puede ser compatible y recibir rejected.
+The report gives the first adaptation obstacle, checking overlap, fractions
+and semantics first. Failed adaptation leaves metrics and outcome `null`.
+Technical classification is descriptive and applies no acceptance thresholds.
+A constant series can be compatible and still receive `rejected`.
 
-Se miden segundos cardíacos, de movimiento y conjuntos, duración, ventanas
-completas y pares directos de 5D. Dividir tiempos por duración para proporciones.
-Las pérdidas cuentan ventanas enteras con cobertura conjunta plena, al menos dos
-muestras, sin conflicto y sin cadencia aprovechable. Un intervalo mayor que la
-ventana tiene prioridad (aggregationLoss) sobre el cruce de un borde por un
-intervalo más corto o igual (alignmentLoss). No se atribuyen huecos a estas
-pérdidas. Nunca se cuentan pasos globales para inferir actividad. compareWindows
-y resolutionStudy comparan únicamente resolución a 15, 30 y 60 segundos. Se
-suman ventanas y segundos por perfil. El tiempo pesa más en sesiones largas.
-No hay decisiones alternativas ni cambios de umbral. F18 sigue pendiente.
+Measurements include cardiac, movement and joint seconds, duration, full
+windows and direct 5D pairs. Divide times by duration for proportions.
+Losses count full windows with complete joint coverage, at least two samples,
+no conflict and no usable cadence. An interval longer than the window
+(`aggregationLoss`) takes precedence over a shorter or equal interval crossing
+a boundary (`alignmentLoss`). Gaps do not count toward these losses. Global
+step totals never establish activity. `compareWindows` and `resolutionStudy`
+compare only resolution at 15, 30 and 60 seconds. Windows and seconds sum
+by profile, giving longer sessions more weight in time totals. There are no
+alternative decisions or threshold changes. F18 remains pending.
 
-## Estadística
+## Statistics
 
-Trial empareja una configuración con una referencia definida antes de evaluarla.
-observed significa actividad simulada, negative un control sintético y adversarial
-una prueba controlada. La etiqueta no altera el generador ni la política.
-study produce una tabla global y seis estratos cruzados por familia y modalidad.
-aggregate permite probar la aritmética de las tres columnas con recuentos
-representados por observaciones categóricas ficticias. No asigna procedencia ni
-simula P4. El límite de 10000 filas es un máximo lógico, no un presupuesto de CPU.
+`Trial` pairs a configuration with a reference defined before evaluation.
+`observed` means simulated activity, `negative` a synthetic control and
+`adversarial` a controlled test. Labels affect neither generator nor policy.
+`study` produces an overall table and six strata crossing family and modality.
+`aggregate` tests the arithmetic of all three columns using fictional categorical
+observations for counts. It assigns no provenance and never simulates P4.
+The 10000-row limit is a logical maximum, independent of CPU budget.
 
-Cada fila incluye sufficient_evidence, insufficient_evidence y rejected además
-de la suma de los dos últimos (withoutAcceptance). Para cada celda se informa
-número de casos, denominador de la fila, fracción e intervalo bilateral de Wilson
-al 95 % sin corrección de continuidad. Para x éxitos en n casos, p=x/n y
-z=1.959963984540054, centro=(x+z²/2)/(n+z²) y
-radio=z·√(x·(1−p)+z²/4)/(n+z²). Con n=0 la tasa y el intervalo son null.
+Each row includes `sufficient_evidence`, `insufficient_evidence` and `rejected`,
+plus the sum of the last two (`withoutAcceptance`). Each cell reports count,
+row denominator, fraction and a two-sided 95% Wilson interval without
+continuity correction. For x successes in n cases, p=x/n and
+z=1.959963984540054, center=(x+z²/2)/(n+z²) and
+radius=z·√(x·(1−p)+z²/4)/(n+z²). When n=0, rate and interval are `null`.
 
-uncertain y unusable se cuentan por separado. Un fallo de adaptación también
-es inutilizable. excluded cuenta la unión una sola vez. Las tasas condicionadas
-a casos utilizables deben comunicarse junto a las exclusiones.
+`uncertain` and `unusable` have separate counts. Adaptation failures are also
+unusable. `excluded` counts the union once. Report exclusions alongside rates
+conditional on usable cases.
 
-Los casos sintéticos correlacionados no constituyen ensayos independientes.
-Wilson sirve para ensayar instrumentación bajo un modelo binomial. Estas
-simulaciones no acreditan tasas reales de fraude, autenticidad, sensibilidad
-ni especificidad. Cero aceptaciones bajo P0 es consecuencia de la política.
+Correlated synthetic cases are dependent. Wilson intervals test instrumentation
+under a binomial model. These simulations cannot establish real rates of fraud,
+authenticity, sensitivity or specificity. Zero acceptances under P0 follow
+from policy.
 
-## Ejecución desde oracle
+## Run from the oracle directory
 
 ```sh
 npm run check
 node --permission --allow-fs-read='*' --test --test-isolation=none test/lab*.test.ts
 node --permission --allow-fs-read='*' test/lab-benchmark.ts
-node --permission --allow-fs-read='*' --test --test-isolation=none --test-skip-pattern='^(HTTP, firma|HTTP rechaza|JSON y XML malformados|números exactos|respuesta perdida|recuperación vigente|capacidad y purga|contar llamadas reales)' test/*.test.ts
+node --permission --allow-fs-read='*' --test --test-isolation=none --test-skip-pattern='^(HTTP signing|HTTP rejects|malformed JSON|exact numbers|lost response|retrieve valid results|capacity and eviction|count actual Ed25519)' test/*.test.ts
 ```
 
-El último comando excluye ocho pruebas anteriores que generan firmas.
-El benchmark imprime p50 y p95 en milisegundos por rango más próximo,
-con cuatro calentamientos y treinta ejecuciones por etapa. Se reutilizan
-entradas preparadas. El reporte de compatibilidad no incluye serialización.
-La agregación de 10000 filas se mide aparte de la evaluación de escenarios.
+The last command excludes eight earlier tests that generate signatures.
+The benchmark prints nearest-rank p50 and p95 in milliseconds with four
+warmups and thirty runs per stage. It reuses prepared inputs. Compatibility
+report timing excludes serialization. Aggregation of 10000 rows is measured
+separately from scenario evaluation.

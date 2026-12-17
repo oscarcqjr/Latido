@@ -6,7 +6,7 @@ import {
   MovementError,
 } from "../src/evidence/movement.ts";
 import { interval, motion, maximal } from "./movement-fixtures.ts";
-test("5D-B: ceros, huecos y denominadores separados", () => {
+test("5D-B: zeros, gaps and separate denominators", () => {
   const m = summarizeMovement(
     parseMovement(
       motion(
@@ -37,7 +37,7 @@ test("5D-B: ceros, huecos y denominadores separados", () => {
     5,
   );
 });
-test("5D-B: límites, tipos, orden, campos y calendario", () => {
+test("5D-B: limits, types, order, fields and calendar", () => {
   const r = interval(0, 300, 60000, 1000000),
     m = motion(r);
   assert.equal(parseMovement({ ...m, modality: "running" }).segments.length, 1);
@@ -71,7 +71,7 @@ test("5D-B: límites, tipos, orden, campos y calendario", () => {
   ])
     assert.throws(() => parseMovement(bad), MovementError);
 });
-test("5D-B: JSON exacto, claves duplicadas y tamaño en bytes", () => {
+test("5D-B: exact JSON, duplicate keys and byte size", () => {
   const raw = JSON.stringify(motion(interval(0, 1, 8)));
   for (const bad of [
     raw.replace('"steps":8', '"steps":8,"st\\u0065ps":8'),
@@ -85,7 +85,7 @@ test("5D-B: JSON exacto, claves duplicadas y tamaño en bytes", () => {
   assert.equal(parseMovement(raw.padEnd(2000000)).segments.length, 1);
   assert.throws(() => parseMovement(raw.padEnd(1999999) + "é"), /too_large/);
 });
-test("5D-B: máximo estructural y conservación de incrementos", () => {
+test("5D-B: structural maximum and conservation of increments", () => {
   const max = maximal();
   const summary = summarizeMovement(
     parseMovement(Buffer.from(JSON.stringify(max))),
@@ -102,7 +102,7 @@ test("5D-B: máximo estructural y conservación de incrementos", () => {
     30,
   );
 });
-test("5D-B: redondeo y cotas aritméticas sin pérdida de pasos", () => {
+test("5D-B: rounding and arithmetic bounds without losing steps", () => {
   const round = summarizeMovement(
     parseMovement(motion(interval(0, 64, 1, 500))),
   );

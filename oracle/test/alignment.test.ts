@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { align } from "../src/evidence/alignment.ts";
 import { parseMovement } from "../src/evidence/movement.ts";
 import { interval, motion, heart } from "./movement-fixtures.ts";
-test("5D-B: coberturas disjuntas y límites semiabiertos", () => {
+test("5D-B: disjoint coverage and half-open boundaries", () => {
   const a = align(
     heart([0, 10, 20, 30, 60]),
     parseMovement(motion(interval(30, 60, 30))),
@@ -12,7 +12,7 @@ test("5D-B: coberturas disjuntas y límites semiabiertos", () => {
   assert.equal(a.movementSeconds, 30);
   assert.equal(a.jointSeconds, 0);
 });
-test("5D-B: no se prorratean pasos de intervalos partidos o recortados", () => {
+test("5D-B: never prorate steps from split or clipped intervals", () => {
   const h = heart([0, 10, 20, 30, 40, 50, 60]);
   const m = parseMovement(motion(interval(0, 60, 60, 60000)));
   const a = align(h, m, 30);
@@ -33,7 +33,7 @@ test("5D-B: no se prorratean pasos de intervalos partidos o recortados", () => {
   assert.equal(b.movementSeconds, 30);
   assert.ok(b.windows.every((w) => w.steps === null));
 });
-test("5D-B: intersección contra referencia por segundo, semilla 54", () => {
+test("5D-B: intersection against a per-second reference, seed 54", () => {
   let seed = 54;
   const rand = (n: number) => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

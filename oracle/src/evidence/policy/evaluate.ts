@@ -7,7 +7,7 @@ import { rejection, type Code } from "./reasons.ts";
 import { profile } from "./profile.ts";
 import type { Evaluation } from "./types.ts";
 
-// Datos normalizados internos, nunca texto JSON cardíaco sin procesar.
+// Internal normalized data only. Never pass raw heart rate JSON.
 export function evaluateEvidence(
   input: unknown,
   movement: unknown,

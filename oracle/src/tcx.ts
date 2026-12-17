@@ -13,7 +13,7 @@ export function truncate(raw: string) {
   unix(t);
   return t;
 }
-// Perfil TCX v2 acotado. El disparador de vuelta no declara el origen de las muestras.
+// Limited TCX v2 profile. The lap trigger does not indicate sample origin.
 export function parseTcx(
   xml: string,
   user: string | undefined,

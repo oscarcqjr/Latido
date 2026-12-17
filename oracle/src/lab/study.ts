@@ -18,7 +18,7 @@ const observation = z.strictObject({
 });
 export type Observation = z.infer<typeof observation>;
 
-// Wilson bilateral, sin corrección de continuidad.
+// Two-sided Wilson interval without continuity correction.
 export function rate(numerator: number, denominator: number) {
   if (
     !Number.isSafeInteger(numerator) ||
@@ -80,7 +80,7 @@ function matrix(rows: Observation[]) {
     }),
   };
 }
-// Tabla matemática para ensayar recuentos, sin clasificación ni garantías.
+// Mathematical table for testing counts without classification or assurances.
 export function aggregate(input: readonly Observation[]) {
   if (input.length > 10000) throw Error("study_limit");
   const parsed = z.array(observation).safeParse(input);
@@ -112,8 +112,8 @@ export function study(trials: readonly Trial[]) {
   );
 }
 
-// Comparación descriptiva por ventana. Se suman tiempos y recuentos, sin
-// interpretar ventanas correlacionadas como ensayos Bernoulli independientes.
+// Describe each window size by summing times and counts. Correlated
+// windows are not independent Bernoulli trials.
 export function resolutionStudy(scenarios: readonly Scenario[]) {
   if (scenarios.length > 10000) throw Error("study_limit");
   const profiles = ([15, 30, 60] as const).map((widthSeconds) => ({

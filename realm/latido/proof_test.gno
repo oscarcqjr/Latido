@@ -77,12 +77,12 @@ func TestPublicViews(t *testing.T) {
 		}
 	}
 	for _, path := range []string{"unknown", "proof/invalid", "user/<img>", "challenge/missing", "challenge/z/extra"} {
-		if !strings.Contains(render(base, path), "Página no encontrada") {
+		if !strings.Contains(render(base, path), "Page not found") {
 			t.Fatal(path)
 		}
 	}
 	testing.SkipHeights(1)
-	if !strings.Contains(render(base, "challenge/z"), "Vencido") {
+	if !strings.Contains(render(base, "challenge/z"), "Expired") {
 		t.Fatal("stale challenge view")
 	}
 }

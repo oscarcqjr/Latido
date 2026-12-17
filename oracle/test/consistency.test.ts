@@ -7,7 +7,7 @@ const samples = Array.from({ length: 121 }, (_, i) => ({
   t: iso(i),
   bpm: 80 + Math.floor(i / 30),
 }));
-test("5D-C: cinco retardos independientes con pasos crecientes y cadencia decreciente", () => {
+test("5D-C: five independent lags with rising steps and falling cadence", () => {
   const input = motion(
     ...[0, 30, 60, 90].map((s, i) =>
       interval(s, s + 30, i + 1, 90000 - i * 1000),
@@ -29,7 +29,7 @@ test("5D-C: cinco retardos independientes con pasos crecientes y cadencia decrec
   assert.equal(r.comparisons[0].reported?.opposite, 3);
   assert.equal(r.comparisons[4].derived, null);
 });
-test("5D-C: variación nula y fuente parcial", () => {
+test("5D-C: zero variation and partial source", () => {
   const input = motion(interval(0, 30, 0), interval(30, 60, 0));
   const r = analyzeMultimodal(samples, input);
   assert.equal(r.comparisons?.[0].derived?.stable, 1);
@@ -37,7 +37,7 @@ test("5D-C: variación nula y fuente parcial", () => {
   assert.equal(r.alignment?.unknownMovementSeconds, 60);
   assert.equal(r.alignment?.windows[0].steps, 0);
 });
-test("5D-C: huecos y conflicto impiden comparar ventanas no consecutivas", () => {
+test("5D-C: gaps and conflicts prevent comparisons across nonconsecutive windows", () => {
   for (const rows of [[], [interval(30, 60, 0, 40000)]]) {
     const r = analyzeMultimodal(
       samples,
@@ -47,7 +47,7 @@ test("5D-C: huecos y conflicto impiden comparar ventanas no consecutivas", () =>
     assert.equal(r.alignment?.conflictSeconds, rows.length * 30);
   }
 });
-test("5D-C: resolución gruesa conserva total y cobertura sin imputar cadencia", () => {
+test("5D-C: coarse resolution preserves totals and coverage without imputing cadence", () => {
   const m = motion(interval(0, 60, 55), interval(60, 120, 90));
   const r = analyzeMultimodal(samples, m);
   assert.equal(r.alignment?.jointSeconds, 120);

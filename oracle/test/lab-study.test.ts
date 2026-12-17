@@ -8,7 +8,7 @@ import {
   rate,
   type Observation,
 } from "../src/lab/study.ts";
-test("5F Wilson bilateral 95 %, extremos y denominador vacío", () => {
+test("5F two-sided 95% Wilson interval, extremes and empty denominator", () => {
   assert.deepEqual(rate(0, 0), {
     numerator: 0,
     denominator: 0,
@@ -21,7 +21,7 @@ test("5F Wilson bilateral 95 %, extremos y denominador vacío", () => {
   assert.equal(rate(10, 10).ci95![1], 1);
   for (const x of [-1, 2, NaN, 0.5]) assert.throws(() => rate(x, 1));
 });
-test("5F tabla matemática completa, exclusiones sin doble conteo", () => {
+test("5F complete mathematical table and exclusions without double counting", () => {
   const input: Observation[] = [];
   for (const reference of ["observed", "negative", "adversarial"] as const)
     for (const result of [
@@ -61,7 +61,7 @@ test("5F tabla matemática completa, exclusiones sin doble conteo", () => {
   assert.throws(() => aggregate([{ ...input[0], family: "private" } as never]));
   assert.throws(() => aggregate(Array(10001).fill(input[0])));
 });
-test("5F etiquetas independientes, estratos y casos técnicamente inutilizables", () => {
+test("5F independent labels, strata and technically unusable cases", () => {
   const x = study([
     { reference: "observed", scenario: baseline },
     {
@@ -76,7 +76,7 @@ test("5F etiquetas independientes, estratos y casos técnicamente inutilizables"
   assert.equal(x.overall.rows[2].cells[0].denominator, 0);
   assert(!JSON.stringify(x).includes("samples"));
 });
-test("5F comparación de resolución agregada sin decisiones alternativas", () => {
+test("5F aggregate resolution comparison without alternative decisions", () => {
   const r = resolutionStudy([
     baseline,
     { ...baseline, intervalSeconds: 60 },
